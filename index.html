@@ -2593,6 +2593,25 @@ table.data-table tbody tr:hover td { background: rgba(var(--blue-rgb),0.05); }
 .vitrine-cta-box p { margin-top: 0.4rem; color: var(--muted-azul); font-size: 0.9rem; max-width: 520px; line-height: 1.55; }
 .vitrine-rodape { text-align: center; padding: 2rem 16px 2.5rem; font-size: 0.78rem; color: var(--text-muted); }
 .vitrine-vazio { padding: 1.2rem; border-radius: 14px; border: 1px dashed var(--border); color: var(--text-muted); font-size: 0.88rem; }
+/* ======= PERFIL DO ALUNO (janela do professor) ======= */
+.perfil-aluno-topo { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.perfil-aluno-avatar { width: 52px; height: 52px; font-size: 1.05rem; overflow: hidden; flex-shrink: 0; }
+.perfil-aluno-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.perfil-aluno-nome { flex: 1; min-width: 180px; }
+.perfil-aluno-nome strong { display: block; font-size: 1.05rem; font-weight: 800; }
+.perfil-aluno-nome span { display: block; font-size: 0.82rem; color: var(--text-muted); margin-top: 0.1rem; overflow-wrap: anywhere; }
+.perfil-aluno-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.7rem; margin-bottom: 1.1rem; }
+.perfil-aluno-numeros > div { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 0.8rem 0.95rem; display: flex; flex-direction: column; gap: 0.3rem; }
+.perfil-aluno-numeros span { font-size: 0.74rem; font-weight: 600; color: var(--text-muted); }
+.perfil-aluno-numeros strong { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; color: var(--azul-texto); line-height: 1.2; }
+.perfil-aluno-numeros strong.perfil-aluno-texto { font-size: 0.92rem; font-weight: 700; color: var(--text); }
+.perfil-aluno-texto * { font-size: inherit !important; font-weight: inherit !important; }
+.perfil-aluno-bloco { border: 1px solid var(--border); border-radius: 12px; padding: 0.9rem 1rem 0.6rem; margin-bottom: 1.1rem; }
+.perfil-aluno-bloco-titulo { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.6rem; }
+.perfil-aluno-grafico { position: relative; height: 200px; }
+.perfil-aluno-acoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.5rem; }
+.perfil-aluno-acoes .btn { justify-content: center; }
+
 /* ======= CONTEÚDO (professor): página inicial por grupos + seções ======= */
 .conteudo-inicio-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
 .conteudo-inicio-topo h2 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
@@ -13003,33 +13022,48 @@ async function repararUltimoAcessoAlunosSemHistorico() {
 async function openAlunoProfile(id) {
   const a = alunosDoFirebase.find(x => x.id === id);
   if (!a) return;
+  const nomeJs = (a.nome || '').replace(/'/g, "\\'");
   openModal('modal-perfil', `
-    <div class="modal-header"><h3><i class="fas fa-user-graduate"></i> Perfil do Aluno</h3><button class="modal-close" onclick="closeModal('modal-perfil')">✕</button></div>
+    <div class="modal-header"><h3><i class="fas fa-user-graduate"></i> Perfil do aluno</h3><button class="modal-close" onclick="closeModal('modal-perfil')">✕</button></div>
     <div class="modal-body">
-      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem">
-        <div class="table-avatar" style="width:56px;height:56px;font-size:1.1rem;overflow:hidden">${a.fotoUrl ? `<img src="${a.fotoUrl}" style="width:100%;height:100%;object-fit:cover">` : initialsLocal(a.nome)}</div>
-        <div>
-          <div style="font-weight:800;font-size:1.05rem;color:var(--text)">${a.nome}</div>
-          <div style="font-size:0.82rem;color:var(--text-muted)">${a.email} · ${a.turma}</div>
+      <div class="perfil-aluno-topo">
+        <div class="table-avatar perfil-aluno-avatar">${a.fotoUrl ? `<img src="${a.fotoUrl}" alt="">` : initialsLocal(a.nome)}</div>
+        <div class="perfil-aluno-nome">
+          <strong>${sanitize(a.nome)}</strong>
+          <span>${sanitize(a.email)} · ${sanitize(a.turma)}</span>
         </div>
+        <span class="badge ${a.status === 'ativo' ? 'badge-green' : 'badge-red'}">${a.status === 'ativo' ? 'Ativo' : 'Inativo'}</span>
       </div>
-      <div class="stats-grid" style="margin-bottom:1.25rem">
-        <div class="stat-card"><div class="stat-value">${a.media > 0 ? a.media : '—'}</div><div class="stat-label">Média Geral</div></div>
-        <div class="stat-card"><div class="stat-value" style="font-size:0.95rem">${renderStatusAcesso(a)}</div><div class="stat-label">Último Acesso</div></div>
-        <div class="stat-card"><div class="stat-value">${a.status==='ativo'?'Ativo':'Bloqueado'}</div><div class="stat-label">Status</div></div>
+      <div class="perfil-aluno-numeros">
+        <div><span>Média geral</span><strong>${a.media > 0 ? a.media : '—'}</strong></div>
+        <div><span>Último acesso</span><strong class="perfil-aluno-texto">${renderStatusAcesso(a)}</strong></div>
+        <div><span>Próxima mentoria</span><strong class="perfil-aluno-texto" id="perfil-aluno-mentoria">…</strong></div>
       </div>
-      <canvas id="perfil-aluno-chart" height="130"></canvas>
+      <div class="perfil-aluno-bloco">
+        <div class="perfil-aluno-bloco-titulo">Evolução das notas · últimos 6 meses</div>
+        <div class="perfil-aluno-grafico"><canvas id="perfil-aluno-chart"></canvas></div>
+      </div>
+      <div class="perfil-aluno-bloco-titulo">Ações</div>
+      <div class="perfil-aluno-acoes">
+        <button class="btn btn-primary" onclick="closeModal('modal-perfil'); iniciarChamadaVideo('${a.id}')"><i class="fas fa-video"></i> Iniciar mentoria</button>
+        <button class="btn btn-ghost" onclick="openEditarCorrecaoIndividual('${a.id}', '${nomeJs}')"><i class="fas fa-calendar-alt"></i> Horário da mentoria</button>
+        <button class="btn btn-ghost" onclick="openModalHistorico('${a.id}')"><i class="fas fa-history"></i> Histórico</button>
+        <button class="btn btn-ghost" onclick="abrirModalEditarMensalidade('${a.id}', '${nomeJs}')"><i class="fas fa-sack-dollar"></i> Mensalidade</button>
+        <button class="btn btn-ghost" onclick="abrirModalEditarTelefone('${a.id}', '${nomeJs}')"><i class="fas fa-phone"></i> Telefone</button>
+        <button class="btn btn-ghost" onclick="abrirModalEditarCidade('${a.id}', '${nomeJs}')"><i class="fas fa-map-location-dot"></i> Cidade</button>
+      </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-perfil'); iniciarChamadaVideo('${a.id}')"><i class="fas fa-video"></i> Chamada de vídeo</button>
-      <button class="btn btn-ghost" onclick="openModalHistorico('${a.id}')"><i class="fas fa-history"></i> Ver Histórico</button>
-      <button class="btn btn-ghost" onclick="abrirModalEditarMensalidade('${a.id}', '${(a.nome || '').replace(/'/g, "\\'")}')"><i class="fas fa-sack-dollar"></i> Mensalidade</button>
-      <button class="btn btn-ghost" onclick="abrirModalEditarCidade('${a.id}', '${(a.nome || '').replace(/'/g, "\\'")}')"><i class="fas fa-map-location-dot"></i> Cidade</button>
-      <button class="btn btn-ghost" onclick="abrirModalEditarTelefone('${a.id}', '${(a.nome || '').replace(/'/g, "\\'")}')"><i class="fas fa-phone"></i> Telefone</button>
-      <button class="btn btn-warning" onclick="openEditarCorrecaoIndividual('${a.id}', '${a.nome}')"><i class="fas fa-calendar-alt"></i> Editar Correção</button>
-      <button class="btn btn-primary" onclick="closeModal('modal-perfil')">Fechar</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-perfil')">Fechar</button>
     </div>
   `, 'modal-wide');
+
+  db.collection('usuarios-plataformaLD').doc(a.id).get().then(doc => {
+    const el = document.getElementById('perfil-aluno-mentoria');
+    if (!el) return;
+    const proxima = proximaMentoria(doc.data()?.correcaoIndividual);
+    el.textContent = proxima ? descreverQuando(proxima) : 'Sem horário fixo';
+  }).catch(() => { const el = document.getElementById('perfil-aluno-mentoria'); if (el) el.textContent = '—'; });
 
   try {
     const snap = await db.collection('redacoes').where('alunoId', '==', a.uid).where('status', '==', 'corrigida').get();
@@ -13057,7 +13091,7 @@ async function openAlunoProfile(id) {
     new Chart(ctx, {
       type: 'line',
       data: { labels, datasets:[{ label:'Nota', data: dados, spanGaps: true, borderColor:corMarca('--blue'), backgroundColor:`rgba(${corMarca('--blue-rgb')},0.08)`, tension:0.4, fill:true, pointBackgroundColor:corMarca('--yellow'), borderWidth:2.5 }] },
-      options: { responsive:true, plugins:{legend:{display:false}}, scales:{ y:{min:0,max:1000} } }
+      options: { responsive:true, maintainAspectRatio:false, locale:'pt-BR', plugins:{legend:{display:false}}, scales:{ y:{min:0,max:1000,ticks:{stepSize:200}} } }
     });
   } catch (err) {
     console.error('Erro ao carregar histórico de notas do aluno:', err);
