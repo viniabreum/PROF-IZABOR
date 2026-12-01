@@ -90,7 +90,7 @@ try {
 <!-- Ícones carregam sem travar a primeira pintura (aparecem logo depois). -->
 <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"></noscript>
-<!-- Leaflet, Chart.js, jsPDF, Fabric.js, html2canvas, pdf.js e xlsx são carregados sob demanda (ver carregadorDeBibliotecas no script principal) para não travar o carregamento inicial da página, especialmente no mobile. -->
+<!-- Chart.js, jsPDF, Fabric.js, html2canvas, pdf.js e xlsx são carregados sob demanda (ver carregadorDeBibliotecas no script principal) para não travar o carregamento inicial da página, especialmente no mobile. -->
 <style>
 /* ======= RESET & BASE ======= */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -4082,7 +4082,7 @@ const HORARIOS = [['segunda', '14:00'], ['segunda', '16:30'], ['terca', '15:00']
   [HOJE_KEY, '15:00'], [HOJE_KEY, '17:30'], [HOJE_KEY, '20:00'], ['sexta', '10:00'], ['sexta', '16:00'], ['sabado', '09:30']];
 
 const ALUNOS = NOMES.map((nome, i) => {
-  const [cidade, estado, lat, lng] = CIDADES[i];
+  const [cidade, estado] = CIDADES[i];
   const anual = i % 4 === 3;
   return {
     id: `demo_aluno_${String(i + 1).padStart(2, '0')}`,
@@ -4093,7 +4093,7 @@ const ALUNOS = NOMES.map((nome, i) => {
     tipoPlano: anual ? 'anual' : 'mensal', planoNome: anual ? 'Anual 1K' : 'Mensal 1K',
     diaVencimento: anual ? null : [5, 10, 15, 20][i % 4], mensalidadeValor: anual ? null : 189.9,
     vencimentoAnualMesDia: anual ? '02-10' : null, valorAnual: anual ? 1890 : null,
-    cidade, estado, cidadeLat: lat, cidadeLng: lng,
+    cidade, estado,
     telefone: `(91) 9${8100 + i * 37}-${String(1000 + i * 211).slice(0, 4)}`, whatsapp: `55919${8100 + i * 37}${String(1000 + i * 211).slice(0, 4)}`,
     bloqueadoPorInadimplencia: false,
     correcaoIndividual: { dia: HORARIOS[i][0], hora: HORARIOS[i][1] },
@@ -6405,7 +6405,7 @@ try {
 
 /* ============================================================
    CARREGADOR DE BIBLIOTECAS SOB DEMANDA
-   Leaflet, Chart.js, jsPDF, Fabric.js, html2canvas, pdf.js e xlsx
+   Chart.js, jsPDF, Fabric.js, html2canvas, pdf.js e xlsx
    não são usados na tela de login nem na maioria das telas — carregá-los
    de forma bloqueante no <head> deixava a plataforma lenta pra abrir,
    principalmente no mobile. Aqui eles são baixados em segundo plano
@@ -6415,8 +6415,6 @@ try {
    do download terminar).
 ============================================================ */
 const LIB_URLS = {
-  leafletCss: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  leaflet: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   chart: 'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js',
   jspdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
   fabric: 'https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js',
@@ -6450,9 +6448,6 @@ function carregarCssExterno(href) {
   }
   return __libPromises[href];
 }
-function garantirLeaflet() {
-  return typeof L !== 'undefined' ? Promise.resolve() : Promise.all([carregarCssExterno(LIB_URLS.leafletCss), carregarScriptExterno(LIB_URLS.leaflet)]);
-}
 function garantirChart() { return typeof Chart !== 'undefined' ? Promise.resolve() : carregarScriptExterno(LIB_URLS.chart); }
 function garantirJsPdf() { return typeof window.jspdf !== 'undefined' ? Promise.resolve() : carregarScriptExterno(LIB_URLS.jspdf); }
 function garantirFabric() { return typeof fabric !== 'undefined' ? Promise.resolve() : carregarScriptExterno(LIB_URLS.fabric); }
@@ -6462,7 +6457,7 @@ function garantirXlsx() { return typeof XLSX !== 'undefined' ? Promise.resolve()
 
 function precarregarBibliotecasPesadas() {
   // Dispara os downloads em paralelo, em segundo plano, sem bloquear a UI.
-  [garantirChart, garantirJsPdf, garantirHtml2Canvas, garantirPdfJs, garantirXlsx, garantirFabric, garantirLeaflet]
+  [garantirChart, garantirJsPdf, garantirHtml2Canvas, garantirPdfJs, garantirXlsx, garantirFabric]
     .forEach(fn => { fn().catch(() => {}); });
 }
 if (document.readyState === 'complete') {
@@ -7696,7 +7691,7 @@ async function fsWhere(name, field, op, value) {
 
 /* ── criação de aluno pelo admin: Auth (via Cloud Function seria ideal,
       mas no client criamos direto e re-autenticamos o admin) ──────── */
-async function adminCriarAluno({ nome, email, senha, turmaId, corrDia, corrHora, tipoAcesso = 'integral', diasTeste = 7, tipoPlano = 'mensal', planoNome = null, diaVencimento = null, mensalidadeValor = null, vencimentoAnualMesDia = null, valorAnual = null, cidade = null, estado = null, cidadeLat = null, cidadeLng = null, telefone = null, whatsapp = null }) {
+async function adminCriarAluno({ nome, email, senha, turmaId, corrDia, corrHora, tipoAcesso = 'integral', diasTeste = 7, tipoPlano = 'mensal', planoNome = null, diaVencimento = null, mensalidadeValor = null, vencimentoAnualMesDia = null, valorAnual = null, cidade = null, estado = null, telefone = null, whatsapp = null }) {
   // Cria o usuário no Auth usando uma instância secundária do app,
   // assim não desloga o admin que está criando o aluno.
   const secondaryApp = firebase.apps.find(a => a.name === 'secondary')
@@ -7729,8 +7724,6 @@ async function adminCriarAluno({ nome, email, senha, turmaId, corrDia, corrHora,
       valorAnual: valorAnual,
       cidade: cidade,
       estado: estado,
-      cidadeLat: cidadeLat,
-      cidadeLng: cidadeLng,
       telefone: telefone,
       whatsapp: whatsapp,
       bloqueadoPorInadimplencia: false,
@@ -11872,7 +11865,6 @@ const SIDEBAR_ADMIN = [
   { section: 'Análise', items: [
     { page: 'admin-relatorios', icon: 'fa-chart-pie', label: 'Relatórios' },
     { page: 'admin-financeiro', icon: 'fa-sack-dollar', label: 'Financeiro' },
-    { page: 'admin-mapa', icon: 'fa-map-location-dot', label: 'Mapa de Alunos' },
   ]},
   { section: 'Conta', items: [
     { page: 'config', icon: 'fa-cog', label: 'Configurações' },
@@ -12361,8 +12353,6 @@ async function loadAlunosFromFirebase() {
               valorAnual: data.valorAnual || 0,
               cidade: data.cidade || null,
               estado: data.estado || null,
-              cidadeLat: data.cidadeLat || null,
-              cidadeLng: data.cidadeLng || null,
               telefone: data.telefone || null,
               whatsapp: data.whatsapp || null,
               bloqueadoPorInadimplencia: !!data.bloqueadoPorInadimplencia,
@@ -18722,7 +18712,6 @@ async function abrirModalEditarCidade(alunoId, nomeAluno) {
           </select>
         </div>
       </div>
-      <div style="font-size:0.76rem;color:var(--text-muted)">A localização é usada só no Mapa de Alunos, pra você ver a distribuição geográfica da turma.</div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-ghost" onclick="closeModal('modal-editar-cidade')">Cancelar</button>
@@ -18741,15 +18730,10 @@ async function salvarCidadeAluno(alunoId) {
     const btnSalvar = document.querySelector('#modal-editar-cidade .btn-primary');
     if (btnSalvar) { btnSalvar.disabled = true; btnSalvar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Salvando...'; }
 
-    const coordenadas = cidade ? await geocodarCidade(cidade, estado) : null;
-    await db.collection(USERS_COLLECTION).doc(alunoId).update({
-      cidade, estado,
-      cidadeLat: coordenadas?.lat || null,
-      cidadeLng: coordenadas?.lng || null,
-    });
+    await db.collection(USERS_COLLECTION).doc(alunoId).update({ cidade, estado });
 
     closeModal('modal-editar-cidade');
-    showToast(cidade && !coordenadas ? 'Cidade salva, mas não localizada no mapa — confira a grafia.' : 'Cidade atualizada!');
+    showToast('Cidade atualizada!');
   } catch (err) {
     console.error('Erro ao salvar cidade:', err);
     showToast('Erro ao salvar cidade');
@@ -19318,92 +19302,6 @@ async function abrirModalVerFechamento(fechamentoId) {
   } catch (err) {
     console.error('Erro ao abrir fechamento:', err);
     showToast('Erro ao carregar fechamento');
-  }
-}
-
-/* ── Mapa de Alunos: perfil geográfico da turma, agrupado por cidade ── */
-let mapaAlunosInstancia = null;
-
-// Agrupa alunos com coordenadas conhecidas por cidade+UF, somando quantos
-// estão em cada uma. Função pura, testada em tests/mapa-alunos.test.js.
-function agruparAlunosPorCidade(alunos) {
-  const grupos = new Map();
-  alunos
-    .filter(a => a.cidadeLat != null && a.cidadeLng != null)
-    .forEach(a => {
-      const chave = `${a.cidade}|${a.estado || ''}`;
-      if (!grupos.has(chave)) {
-        grupos.set(chave, { cidade: a.cidade, estado: a.estado || '', lat: a.cidadeLat, lng: a.cidadeLng, alunos: [] });
-      }
-      grupos.get(chave).alunos.push(a.nome || a.Nome || '(sem nome)');
-    });
-  return [...grupos.values()].sort((x, y) => y.alunos.length - x.alunos.length);
-}
-
-async function adminMapaAlunos(el) {
-  el.innerHTML = `
-    <div class="page-header-premium">
-      <div class="page-header-premium-inner">
-        <div class="page-header-premium-left">
-          <div class="page-header-icon"><i class="fas fa-map-location-dot"></i></div>
-          <div>
-            <div class="page-header-title">Mapa de Alunos</div>
-            <p class="page-header-sub">Distribuição geográfica dos alunos cadastrados.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div id="mapa-alunos-resumo" style="margin-bottom:1rem"></div>
-    <div id="mapa-alunos-leaflet" style="height:520px;border-radius:1rem;overflow:hidden;border:1px solid var(--border)"></div>
-  `;
-
-  if (!alunosDoFirebase || alunosDoFirebase.length === 0) {
-    await loadAlunosFromFirebase();
-  }
-
-  renderMapaAlunosConteudo();
-}
-
-function renderMapaAlunosConteudo() {
-  const grupos = agruparAlunosPorCidade(alunosDoFirebase || []);
-  const semLocalizacao = (alunosDoFirebase || []).filter(a => !a.cidadeLat || !a.cidadeLng).length;
-
-  const resumo = document.getElementById('mapa-alunos-resumo');
-  if (resumo) {
-    resumo.innerHTML = `
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem">
-        <div class="chart-section" style="margin-bottom:0;padding:1rem"><div style="font-size:1.4rem;font-weight:800;color:var(--text)">${grupos.length}</div><div style="font-size:0.78rem;color:var(--text-muted)">Cidades no mapa</div></div>
-        <div class="chart-section" style="margin-bottom:0;padding:1rem"><div style="font-size:1.4rem;font-weight:800;color:var(--text)">${grupos.reduce((s,g)=>s+g.alunos.length,0)}</div><div style="font-size:0.78rem;color:var(--text-muted)">Alunos localizados</div></div>
-        <div class="chart-section" style="margin-bottom:0;padding:1rem"><div style="font-size:1.4rem;font-weight:800;color:var(--laranja-texto)">${semLocalizacao}</div><div style="font-size:0.78rem;color:var(--text-muted)">Sem cidade cadastrada</div></div>
-      </div>
-    `;
-  }
-
-  const mapaEl = document.getElementById('mapa-alunos-leaflet');
-  if (!mapaEl) return;
-  if (typeof L === 'undefined') { garantirLeaflet().then(renderMapaAlunosConteudo); return; }
-
-  if (mapaAlunosInstancia) { mapaAlunosInstancia.remove(); mapaAlunosInstancia = null; }
-  mapaAlunosInstancia = L.map('mapa-alunos-leaflet').setView([-14.235, -51.9253], 4);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(mapaAlunosInstancia);
-
-  const maxAlunos = Math.max(1, ...grupos.map(g => g.alunos.length));
-  grupos.forEach(g => {
-    const raio = 8 + (g.alunos.length / maxAlunos) * 22;
-    const marcador = L.circleMarker([g.lat, g.lng], {
-      radius: raio, color: corMarca('--blue'), weight: 2, fillColor: corMarca('--blue'), fillOpacity: 0.45,
-    }).addTo(mapaAlunosInstancia);
-    marcador.bindPopup(`
-      <strong>${sanitize(g.cidade)}${g.estado ? '/' + g.estado : ''}</strong><br>
-      ${g.alunos.length} aluno${g.alunos.length !== 1 ? 's' : ''}<br>
-      <span style="font-size:0.82em">${g.alunos.slice(0, 8).map(sanitize).join(', ')}${g.alunos.length > 8 ? '…' : ''}</span>
-    `);
-  });
-
-  if (grupos.length > 0) {
-    mapaAlunosInstancia.fitBounds(grupos.map(g => [g.lat, g.lng]), { padding: [40, 40], maxZoom: 10 });
   }
 }
 
@@ -22563,19 +22461,6 @@ async function carregarCidadesSelect(uf, selectId, cidadeSelecionada = '') {
 // Converte "cidade + UF" em coordenadas via Nominatim (OpenStreetMap), de
 // graça e sem precisar de chave de API. Chamado só uma vez, no cadastro/
 // edição — as coordenadas ficam salvas no próprio aluno.
-async function geocodarCidade(cidade, estado) {
-  try {
-    const query = encodeURIComponent(`${cidade}, ${estado || ''}, Brasil`);
-    const resp = await fetch(`https://nominatim.openstreetmap.org/search?q=${query}&format=json&limit=1&countrycodes=br`);
-    const dados = await resp.json();
-    if (!dados || !dados[0]) return null;
-    return { lat: parseFloat(dados[0].lat), lng: parseFloat(dados[0].lon) };
-  } catch (err) {
-    console.error('Erro ao geocodificar cidade:', err);
-    return null;
-  }
-}
-
 async function submitAdicionarAluno() {
   const nome = document.getElementById('aluno-nome')?.value.trim();
   const email = document.getElementById('aluno-email')?.value.trim();
@@ -22614,9 +22499,7 @@ async function submitAdicionarAluno() {
     const btnCriar = document.querySelector('#modal-add-aluno .btn-green');
     if (btnCriar) { btnCriar.disabled = true; btnCriar.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Criando...'; }
 
-    const coordenadas = cidade ? await geocodarCidade(cidade, estado) : null;
-
-    await adminCriarAluno({ nome, email, senha, turmaId, corrDia, corrHora, tipoAcesso, diasTeste, tipoPlano, planoNome, diaVencimento, mensalidadeValor, vencimentoAnualMesDia, valorAnual, cidade, estado, cidadeLat: coordenadas?.lat || null, cidadeLng: coordenadas?.lng || null, telefone, whatsapp });
+    await adminCriarAluno({ nome, email, senha, turmaId, corrDia, corrHora, tipoAcesso, diasTeste, tipoPlano, planoNome, diaVencimento, mensalidadeValor, vencimentoAnualMesDia, valorAnual, cidade, estado, telefone, whatsapp });
 
     closeModal('modal-add-aluno');
     showToast(`Aluno "${nome}" criado! Passe a ele o e-mail e a senha de acesso.`);
@@ -24137,7 +24020,6 @@ Object.assign(PAGES, {
   'admin-simulados': adminSimulados,
   'admin-relatorios': adminRelatorios,
   'admin-financeiro': adminFinanceiro,
-  'admin-mapa': adminMapaAlunos,
 });
 Object.assign(PAGE_TITLES, {
   'admin-dashboard': 'Dashboard Admin',
@@ -24152,7 +24034,6 @@ Object.assign(PAGE_TITLES, {
   'admin-simulados': 'Simulados',
   'admin-relatorios': 'Relatórios',
   'admin-financeiro': 'Financeiro',
-  'admin-mapa': 'Mapa de Alunos',
 });
 
 
