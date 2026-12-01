@@ -2477,6 +2477,30 @@ table.data-table tbody tr:hover td { background: rgba(69,45,127,0.05); }
 .sala-btn:hover { background: rgba(255,255,255,0.22); }
 .sala-btn.desligado { background: #EF4444; }
 .sala-btn.ativo { background: #22C55E; }
+.sala-btn.gravando { background: #DC2626; }
+.sala-gravando {
+  font-size: 0.72rem; font-weight: 700; color: #fff; background: #DC2626; padding: 0.2rem 0.65rem;
+  border-radius: 99px; display: inline-flex; align-items: center; gap: 0.35rem;
+}
+.sala-gravando[hidden] { display: none; }
+.sala-gravando i { font-size: 0.5rem; animation: pulsarGravando 1.2s infinite; }
+@keyframes pulsarGravando { 50% { opacity: 0.3; } }
+.aviso-gravacao {
+  position: fixed; left: 16px; bottom: 16px; z-index: 10020; max-width: calc(100vw - 32px);
+  background: #1D1A33; color: #fff; padding: 0.75rem 1rem; border-radius: 12px; font-size: 0.82rem;
+  display: flex; align-items: center; gap: 0.7rem; flex-wrap: wrap; box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+}
+.aviso-gravacao button, .aviso-gravacao a {
+  background: rgba(255,255,255,0.12); color: #fff; border: none; border-radius: 8px; padding: 0.35rem 0.7rem;
+  font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.gravacoes-mentoria { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.gravacao-player { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
+.gravacao-player video { display: block; width: 100%; max-height: 70vh; }
+.gravacao-marca {
+  position: absolute; top: 10px; right: 12px; color: rgba(255,255,255,0.55); font-size: 0.72rem;
+  font-weight: 600; pointer-events: none; text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+}
 .sala-btn.encerrar { background: #DC2626; width: auto; border-radius: 99px; padding: 0 1.3rem; font-weight: 700; font-size: 0.85rem; gap: 0.5rem; flex-shrink: 0; }
 .sala-btn.encerrar:hover { background: #B91C1C; }
 #chamada-entrando {
@@ -20169,7 +20193,7 @@ function encerrarSalasAbandonadas(salas) {
 // Fechar ou recarregar a aba no meio da chamada: o navegador pede confirmação
 // e, se a pessoa sair mesmo assim, a sala é encerrada.
 window.addEventListener('beforeunload', (ev) => {
-  if (salaVideo.ativa) { ev.preventDefault(); ev.returnValue = ''; }
+  if (salaVideo.ativa || enviosGravacaoPendentes > 0) { ev.preventDefault(); ev.returnValue = ''; }
 });
 window.addEventListener('pagehide', () => {
   if (salaVideo.ativa) encerrarChamadaVideo({ silencioso: true });
@@ -20236,10 +20260,12 @@ function criarPeerConnection() {
   if (elRemoto) elRemoto.srcObject = remoto;
   pc.ontrack = (ev) => {
     ev.streams[0]?.getTracks().forEach(t => remoto.addTrack(t));
+    ligarAudioNaGravacao(remoto);
     document.getElementById('sala-aguardando')?.remove();
   };
   pc.onconnectionstatechange = () => {
     salaVideoLog('estado:', pc.connectionState);
+    if (pc.connectionState === 'connected' && !salaVideo.gravacaoDesligada) iniciarGravacaoSala();
     const st = document.getElementById('sala-status');
     if (!st) return;
     if (pc.connectionState === 'connected') { st.textContent = 'Conectado'; st.className = 'sala-status conectado'; }
@@ -20305,6 +20331,7 @@ async function conectarComoAluno(salaId) {
   salaVideo.unsubSala = salaRef.onSnapshot((s) => {
     const dados = s.data();
     if (dados?.status === 'encerrada' && !salaVideo.encerradaPorMim) { encerrarChamadaVideo({ remoto: true }); return; }
+    document.getElementById('sala-gravando')?.toggleAttribute('hidden', !dados?.gravando);
     if (dados?.aoVivo?.redacaoId) {
       mostrarCorrecaoAoVivoAluno(dados.aoVivo);
     } else if (acompanhamentoAluno.redacaoId) {
@@ -20319,6 +20346,7 @@ async function conectarComoAluno(salaId) {
 /* ── Tela da sala ── */
 function abrirSalaVideo({ salaId, papel, outro, stream }) {
   salaVideo.ativa = true; salaVideo.salaId = salaId; salaVideo.papel = papel; salaVideo.encerradaPorMim = false;
+  salaVideo.gravacaoDesligada = false;
   salaVideo.alunoId = papel === 'professor' ? (outro.uid || null) : currentUser?.uid || null;
   const nome = outro.nome || (papel === 'aluno' ? 'Professor' : 'Aluno');
   const el = document.createElement('div');
@@ -20329,6 +20357,7 @@ function abrirSalaVideo({ salaId, papel, outro, stream }) {
       <div class="sala-topo-titulo"><i class="fas fa-video" style="color:#F2B705"></i> ${papel === 'professor' ? `Correção individual — ${sanitize(nome)}` : 'Correção individual'}</div>
       <div style="display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap;justify-content:flex-end">
         <span id="sala-espelho" style="display:none;font-size:0.72rem;color:#F2B705;font-weight:700"><i class="fas fa-eye"></i> Aluno vendo a correção</span>
+        <span class="sala-gravando" id="sala-gravando" hidden><i class="fas fa-circle"></i> Gravando</span>
         <span class="sala-status" id="sala-status">${papel === 'professor' ? 'Chamando o aluno...' : 'Conectando...'}</span>
       </div>
     </div>
@@ -20344,7 +20373,8 @@ function abrirSalaVideo({ salaId, papel, outro, stream }) {
     <div class="sala-controles">
       <button class="sala-btn" id="sala-btn-mic" onclick="alternarMicSala()" title="Microfone"><i class="fas fa-microphone"></i></button>
       <button class="sala-btn" id="sala-btn-cam" onclick="alternarCamSala()" title="Câmera"><i class="fas fa-video"></i></button>
-      ${papel === 'professor' ? `<button class="sala-btn" id="sala-btn-tela" onclick="alternarTelaSala()" title="Compartilhar tela"><i class="fas fa-desktop"></i></button>
+      ${papel === 'professor' ? `<button class="sala-btn" id="sala-btn-gravar" onclick="alternarGravacaoSala()" title="Gravar mentoria"><i class="fas fa-circle-dot"></i></button>
+      <button class="sala-btn" id="sala-btn-tela" onclick="alternarTelaSala()" title="Compartilhar tela"><i class="fas fa-desktop"></i></button>
       <button class="sala-btn" id="sala-btn-painel" onclick="document.getElementById('sala-video').classList.toggle('sem-painel')" title="Mostrar/ocultar painel do aluno"><i class="fas fa-table-columns"></i></button>
       <button class="sala-btn" id="sala-btn-dock" onclick="alternarDockSala()" title="Encostar a chamada no canto e usar a plataforma (corrigir redação etc.)"><i class="fas fa-compress"></i></button>` : ''}
       <button class="sala-btn encerrar" onclick="encerrarChamadaVideo()" title="Encerrar chamada"><i class="fas fa-phone-slash"></i><span>Encerrar</span></button>
@@ -20586,7 +20616,171 @@ async function alternarTelaSala() {
   }
 }
 
+/* ── Gravação da mentoria ──
+   Roda no navegador do professor: o vídeo principal é o que ele envia (câmera
+   ou tela compartilhada), o aluno fica num quadro no canto e o áudio dos dois
+   é mixado. Ao parar, o arquivo vai pro Storage e fica anexado à sala, onde o
+   aluno assiste pelo histórico. */
+const gravacaoSala = { recorder: null, audio: null };
+let enviosGravacaoPendentes = 0;
+
+function formatoGravacao() {
+  // MP4 primeiro: é o que toca no iPhone; WebM fica de reserva.
+  const opcoes = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+  return opcoes.find(t => window.MediaRecorder?.isTypeSupported?.(t)) || '';
+}
+
+function desenharVideoNoQuadro(ctx, video, x, y, w, h, preencher) {
+  if (!video || video.readyState < 2 || !video.videoWidth) return false;
+  const escala = (preencher ? Math.max : Math.min)(w / video.videoWidth, h / video.videoHeight);
+  const vw = video.videoWidth * escala, vh = video.videoHeight * escala;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.drawImage(video, x + (w - vw) / 2, y + (h - vh) / 2, vw, vh);
+  ctx.restore();
+  return true;
+}
+
+function ligarAudioNaGravacao(stream) {
+  const a = gravacaoSala.audio;
+  if (!a || !stream) return;
+  stream.getAudioTracks().forEach(track => {
+    if (a.ligadas.has(track.id)) return;
+    a.ligadas.add(track.id);
+    a.ctx.createMediaStreamSource(new MediaStream([track])).connect(a.destino);
+  });
+}
+
+function marcarSalaGravando(gravando) {
+  const btn = document.getElementById('sala-btn-gravar');
+  if (btn) { btn.classList.toggle('gravando', gravando); btn.title = gravando ? 'Parar gravação' : 'Gravar mentoria'; }
+  document.getElementById('sala-gravando')?.toggleAttribute('hidden', !gravando);
+  if (salaVideo.salaId) db.collection('salas_video').doc(salaVideo.salaId).update({ gravando }).catch(e => console.error('Sala gravando:', e));
+}
+
+function iniciarGravacaoSala() {
+  if (salaVideo.papel !== 'professor' || gravacaoSala.recorder) return;
+  if (!window.MediaRecorder || !window.AudioContext) { showToast('Este navegador não grava a mentoria. Use o Chrome ou o Edge.'); return; }
+  const elLocal = document.getElementById('sala-video-local');
+  const elRemoto = document.getElementById('sala-video-remoto');
+  if (!elLocal || !elRemoto) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 960; canvas.height = 540;
+  const ctx = canvas.getContext('2d');
+  const timer = setInterval(() => {
+    ctx.fillStyle = '#111'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    desenharVideoNoQuadro(ctx, elLocal, 0, 0, canvas.width, canvas.height, false);
+    const pw = 240, ph = 135, m = 16;
+    ctx.fillStyle = '#000'; ctx.fillRect(canvas.width - pw - m, canvas.height - ph - m, pw, ph);
+    desenharVideoNoQuadro(ctx, elRemoto, canvas.width - pw - m, canvas.height - ph - m, pw, ph, true);
+  }, 1000 / 24);
+
+  const audioCtx = new AudioContext();
+  gravacaoSala.audio = { ctx: audioCtx, destino: audioCtx.createMediaStreamDestination(), ligadas: new Set() };
+  ligarAudioNaGravacao(salaVideo.streamLocal);
+  ligarAudioNaGravacao(elRemoto.srcObject);
+
+  const mimeType = formatoGravacao();
+  const stream = new MediaStream([...canvas.captureStream(24).getVideoTracks(), ...gravacaoSala.audio.destino.stream.getAudioTracks()]);
+  let recorder;
+  try {
+    recorder = new MediaRecorder(stream, { ...(mimeType && { mimeType }), videoBitsPerSecond: 500000, audioBitsPerSecond: 64000 });
+  } catch (e) {
+    console.error('Gravação:', e);
+    clearInterval(timer); audioCtx.close(); gravacaoSala.audio = null;
+    showToast('Não foi possível iniciar a gravação.');
+    return;
+  }
+  const partes = [];
+  const contexto = { salaId: salaVideo.salaId, alunoId: salaVideo.alunoId, inicioMs: Date.now(), tipo: recorder.mimeType || mimeType || 'video/webm' };
+  recorder.ondataavailable = (e) => { if (e.data?.size) partes.push(e.data); };
+  recorder.onstop = () => {
+    clearInterval(timer);
+    stream.getTracks().forEach(t => t.stop());
+    audioCtx.close().catch(() => {});
+    contexto.duracaoSeg = Math.round((Date.now() - contexto.inicioMs) / 1000);
+    enviarGravacaoMentoria(new Blob(partes, { type: contexto.tipo.split(';')[0] }), contexto);
+  };
+  recorder.start(5000);
+  gravacaoSala.recorder = recorder;
+  marcarSalaGravando(true);
+}
+
+function pararGravacaoSala() {
+  const recorder = gravacaoSala.recorder;
+  if (!recorder) return;
+  gravacaoSala.recorder = null;
+  gravacaoSala.audio = null;
+  if (recorder.state !== 'inactive') recorder.stop();
+  marcarSalaGravando(false);
+}
+
+function alternarGravacaoSala() {
+  if (gravacaoSala.recorder) { salaVideo.gravacaoDesligada = true; pararGravacaoSala(); }
+  else { salaVideo.gravacaoDesligada = false; iniciarGravacaoSala(); }
+}
+
+async function enviarGravacaoMentoria(blob, contexto) {
+  if (!blob.size || !contexto.salaId) return;
+  enviosGravacaoPendentes++;
+  const aviso = document.createElement('div');
+  aviso.className = 'aviso-gravacao';
+  aviso.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Salvando a gravação da mentoria... não feche a página.</span>';
+  document.body.appendChild(aviso);
+  const texto = aviso.querySelector('span');
+  const ext = contexto.tipo.includes('mp4') ? 'mp4' : 'webm';
+  const caminho = `mentorias/${contexto.alunoId || 'sem-aluno'}/${contexto.salaId}_${contexto.inicioMs}.${ext}`;
+  try {
+    const ref = firebase.storage().ref(caminho);
+    const tarefa = ref.put(blob, { contentType: blob.type });
+    tarefa.on?.('state_changed', (s) => {
+      if (s.totalBytes) texto.textContent = `Salvando a gravação da mentoria... ${Math.round(100 * s.bytesTransferred / s.totalBytes)}%. Não feche a página.`;
+    });
+    await tarefa;
+    // No modo demonstração não há Storage de verdade: a URL vem vazia e o vídeo fica só nesta aba.
+    const url = (await ref.getDownloadURL()) || URL.createObjectURL(blob);
+    await db.collection('salas_video').doc(contexto.salaId).update({
+      gravacoes: firebase.firestore.FieldValue.arrayUnion({ url, caminho, inicioMs: contexto.inicioMs, duracaoSeg: contexto.duracaoSeg || 0 }),
+    });
+    aviso.remove();
+    showToast('Gravação salva. O aluno já pode assistir no histórico de mentorias.');
+  } catch (e) {
+    console.error('Enviar gravação:', e);
+    aviso.innerHTML = `<i class="fas fa-triangle-exclamation" style="color:#F59E0B"></i> <span>Não foi possível salvar a gravação.</span>
+      <button type="button">Tentar de novo</button>
+      <a download="mentoria-${contexto.inicioMs}.${ext}">Baixar arquivo</a>`;
+    aviso.querySelector('a').href = URL.createObjectURL(blob);
+    aviso.querySelector('button').onclick = () => { aviso.remove(); enviarGravacaoMentoria(blob, contexto); };
+  } finally {
+    enviosGravacaoPendentes--;
+  }
+}
+
+function formatarDuracaoGravacao(seg) {
+  const min = Math.round((seg || 0) / 60);
+  return min < 1 ? 'menos de 1 min' : min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${String(min % 60).padStart(2, '0')}`;
+}
+
+const salasHistorico = {};
+
+function assistirGravacaoMentoria(salaId, indice) {
+  const g = salasHistorico[salaId]?.gravacoes?.[indice];
+  if (!g?.url) { showToast('Gravação indisponível.'); return; }
+  openModal('modal-gravacao', `
+    <div class="modal-header"><h3><i class="fas fa-circle-play"></i> Gravação da mentoria</h3><button class="modal-close" onclick="closeModal('modal-gravacao')">✕</button></div>
+    <div class="modal-body">
+      <div class="gravacao-player" oncontextmenu="return false">
+        <video controls playsinline controlsList="nodownload" disablePictureInPicture></video>
+        <div class="gravacao-marca">${sanitize(textoMarcaDagua())}</div>
+      </div>
+    </div>
+  `, 'modal-wide');
+  document.querySelector('#modal-gravacao video').src = g.url;
+}
+
 async function encerrarChamadaVideo({ remoto = false, silencioso = false } = {}) {
+  pararGravacaoSala();
   const salaId = salaVideo.salaId;
   const papel = salaVideo.papel;
   const alunoIdDaSala = salaVideo.alunoId;
@@ -20960,24 +21154,31 @@ function renderHistoricoSalaCorrecao(salas, papel) {
   if (!alvo) return;
   const lista = salas.filter(s => s.status === 'encerrada' || s.status === 'ativa');
   if (!lista.length) {
-    alvo.innerHTML = `<div class="card sala-corr-vazio"><i class="fas fa-video"></i><div><strong>Nenhuma mentoria ainda.</strong><br><span>${papel === 'aluno' ? 'Depois da sua primeira mentoria, as anotações do professor ficam guardadas aqui.' : 'As mentorias realizadas aparecem aqui, com duração e anotações.'}</span></div></div>`;
+    alvo.innerHTML = `<div class="card sala-corr-vazio"><i class="fas fa-video"></i><div><strong>Nenhuma mentoria ainda.</strong><br><span>${papel === 'aluno' ? 'Depois da sua primeira mentoria, a gravação e as anotações do professor ficam guardadas aqui.' : 'As mentorias realizadas aparecem aqui, com duração e anotações.'}</span></div></div>`;
     return;
   }
   alvo.innerHTML = `<div class="sala-corr-lista">${lista.map(s => {
     const data = tsParaMs(s.criadaEm) ? new Date(tsParaMs(s.criadaEm)) : null;
     const dur = duracaoSala(s);
     const realizada = !!s.alunoEntrouEm;
+    const gravacoes = s.gravacoes || [];
+    salasHistorico[s.id] = s;
     return `
       <details class="sala-corr-hist">
         <summary>
           <div class="sala-corr-hist-data">${data ? `<strong>${data.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</strong><span>${data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>` : '—'}</div>
           <div class="sala-corr-aluno-info">
             <strong>${papel === 'professor' ? sanitize(s.alunoNome || 'Aluno') : `Mentoria com ${sanitize(s.professorNome || 'o professor')}`}</strong>
-            <span>${s.status === 'ativa' ? 'Em andamento' : realizada ? `Realizada${dur ? ` · ${dur}` : ''}` : 'Não atendida'}${s.notasMentoria ? ' · <i class="fas fa-note-sticky"></i> com anotações' : ''}</span>
+            <span>${s.status === 'ativa' ? 'Em andamento' : realizada ? `Realizada${dur ? ` · ${dur}` : ''}` : 'Não atendida'}${s.notasMentoria ? ' · <i class="fas fa-note-sticky"></i> com anotações' : ''}${gravacoes.length ? ' · <i class="fas fa-circle-play"></i> gravada' : ''}</span>
           </div>
           <span class="badge ${s.status === 'ativa' ? 'badge-yellow' : realizada ? 'badge-green' : 'badge-gray'}">${s.status === 'ativa' ? 'Agora' : realizada ? 'Feita' : 'Perdida'}</span>
         </summary>
-        <div class="sala-corr-hist-notas">${s.notasMentoria ? formatarTextoAssistente(s.notasMentoria) : '<em>Sem anotações desta mentoria.</em>'}</div>
+        <div class="sala-corr-hist-notas">
+          ${s.notasMentoria ? formatarTextoAssistente(s.notasMentoria) : '<em>Sem anotações desta mentoria.</em>'}
+          ${gravacoes.length ? `<div class="gravacoes-mentoria">${gravacoes.map((g, i) => `
+            <button type="button" class="btn btn-primary btn-sm" onclick="assistirGravacaoMentoria('${s.id}', ${i})"><i class="fas fa-circle-play"></i> Assistir${gravacoes.length > 1 ? ` parte ${i + 1}` : ''} (${formatarDuracaoGravacao(g.duracaoSeg)})</button>`).join('')}
+          </div>` : ''}
+        </div>
       </details>`;
   }).join('')}</div>`;
 }
@@ -21016,7 +21217,7 @@ async function salaCorrecao(el) {
             <li><i class="fas fa-file-pen"></i> Tenha a redação que vai ser corrigida por perto (ou já enviada na plataforma).</li>
             <li><i class="fas fa-volume-xmark"></i> Escolha um lugar silencioso e com boa internet.</li>
             <li><i class="fas fa-eye"></i> Durante a chamada, você vê a correção do professor ao vivo, no seu texto.</li>
-            <li><i class="fas fa-note-sticky"></i> Depois, as anotações do professor ficam salvas no histórico abaixo.</li>
+            <li><i class="fas fa-circle-play"></i> A mentoria é gravada: depois, você assiste de novo quando quiser, no histórico abaixo, junto com as anotações do professor.</li>
           </ul>
         </div>
         <div class="section-title-premium"><i class="fas fa-clock-rotate-left"></i><span>Minhas mentorias</span></div>
