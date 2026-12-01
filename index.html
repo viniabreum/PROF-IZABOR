@@ -2593,6 +2593,59 @@ table.data-table tbody tr:hover td { background: rgba(var(--blue-rgb),0.05); }
 .vitrine-cta-box p { margin-top: 0.4rem; color: var(--muted-azul); font-size: 0.9rem; max-width: 520px; line-height: 1.55; }
 .vitrine-rodape { text-align: center; padding: 2rem 16px 2.5rem; font-size: 0.78rem; color: var(--text-muted); }
 .vitrine-vazio { padding: 1.2rem; border-radius: 14px; border: 1px dashed var(--border); color: var(--text-muted); font-size: 0.88rem; }
+/* ======= CONTEÚDO (professor): página inicial por grupos + seções ======= */
+.conteudo-inicio-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
+.conteudo-inicio-topo h2 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+.conteudo-inicio-topo p { margin-top: 0.25rem; font-size: 0.86rem; color: var(--text-muted); }
+.publicar-menu { position: relative; }
+.publicar-menu > summary { list-style: none; cursor: pointer; }
+.publicar-menu > summary::-webkit-details-marker { display: none; }
+.publicar-menu-lista {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: 250px; max-height: 70vh; overflow-y: auto;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 0.4rem;
+  box-shadow: 0 16px 40px rgba(var(--navy-rgb),0.16);
+}
+@media (max-width: 600px) { .publicar-menu-lista { right: auto; left: 0; width: min(250px, calc(100vw - 32px)); } }
+.publicar-menu-grupo { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); padding: 0.7rem 0.7rem 0.3rem; }
+.publicar-menu-lista button {
+  display: flex; align-items: center; gap: 0.6rem; width: 100%; border: 0; background: none; cursor: pointer; text-align: left;
+  padding: 0.55rem 0.7rem; border-radius: 9px; font: inherit; font-size: 0.86rem; color: var(--text);
+}
+.publicar-menu-lista button:hover { background: rgba(var(--blue-rgb),0.08); color: var(--azul-texto); }
+.publicar-menu-lista button i { color: var(--azul-texto); width: 18px; text-align: center; }
+.conteudo-grupo { margin-bottom: 1.6rem; }
+.conteudo-grupo-topo { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+.conteudo-grupo-topo h3 { font-size: 0.95rem; font-weight: 700; }
+.conteudo-grupo-topo span { font-size: 0.8rem; color: var(--text-muted); }
+.conteudo-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.8rem; }
+.conteudo-grupos-curtos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 0.8rem; }
+.conteudo-grupos-curtos .conteudo-cards { grid-template-columns: 1fr; }
+.conteudo-card {
+  display: flex; flex-direction: column; gap: 0.7rem; padding: 1.1rem; cursor: pointer;
+  background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--raio-card, 16px);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.conteudo-card:hover, .conteudo-card:focus-visible { border-color: rgba(var(--blue-rgb),0.4); box-shadow: 0 6px 18px rgba(var(--navy-rgb),0.06); outline: none; }
+.conteudo-card-icone {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(var(--blue-rgb),0.1); color: var(--azul-texto); font-size: 1.05rem;
+}
+.conteudo-card-info strong { display: block; font-size: 0.95rem; }
+.conteudo-card-info span { display: block; margin-top: 0.2rem; font-size: 0.78rem; line-height: 1.45; color: var(--text-muted); }
+.conteudo-card-rodape { display: flex; flex-direction: column; align-items: stretch; gap: 0.55rem; margin-top: auto; }
+.conteudo-card-rodape .btn { justify-content: center; }
+.conteudo-grupos-curtos .conteudo-card-rodape { flex-direction: row; align-items: center; justify-content: space-between; }
+.conteudo-card-num { font-size: 0.78rem; font-weight: 600; color: var(--azul-texto); }
+.conteudo-trilha { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; }
+.conteudo-trilha button { border: 0; background: none; cursor: pointer; font: inherit; font-weight: 600; color: var(--azul-texto); display: inline-flex; align-items: center; gap: 0.35rem; padding: 0; }
+.conteudo-trilha button:hover { text-decoration: underline; }
+.conteudo-trilha strong { color: var(--text); }
+.conteudo-secao-topo { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.2rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--border); }
+.conteudo-secao-topo h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+.conteudo-secao-topo p { margin-top: 0.15rem; font-size: 0.82rem; color: var(--text-muted); }
+.conteudo-secao-topo p i { margin-right: 0.25rem; }
+.conteudo-secao-corpo .mural-minitabs { display: none; }
+
 .login-vitrine-link { display: block; text-align: center; margin-top: 1.1rem; font-size: 0.85rem; font-weight: 600; color: var(--azul-texto); text-decoration: none; }
 .login-vitrine-link:hover { text-decoration: underline; }
 .gravacao-player { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
@@ -15299,53 +15352,128 @@ function openModalAvisoTurma(turmaId) {
 /* ============================================================
    ADMIN — CONTEÚDO (aulas, materiais, podcast, tema, cronograma)
 ============================================================ */
-let adminConteudoTab = 'mural';
+let adminConteudoTab = 'inicio';
+
+/* Cada seção diz onde o aluno vê aquilo; a página inicial agrupa por tarefa. */
+const GRUPOS_CONTEUDO = [
+  { titulo: 'Para estudar', sub: 'O que o aluno acessa para aprender.', itens: [
+    { id: 'aulas', nome: 'Aulas', icone: 'fa-circle-play', onde: 'Em Disciplinas: vídeo, materiais e exercícios.', colecao: 'aulas', novo: () => openModalNovaAula(), rotuloNovo: 'Nova aula' },
+    { id: 'materiais', nome: 'Materiais', icone: 'fa-folder-open', onde: 'Em Materiais. PDFs abrem protegidos, com o nome do aluno.', colecao: 'materiais', novo: () => openModalNovoMaterial(), rotuloNovo: 'Novo material' },
+    { id: 'biblioteca', nome: 'Biblioteca', icone: 'fa-book-open', onde: 'Em Biblioteca: ebooks para ler na tela, sem baixar.', colecao: 'ebooks', novo: () => openModalNovoEbook(), rotuloNovo: 'Novo ebook' },
+    { id: 'podcast', nome: 'Podcast', icone: 'fa-microphone-lines', onde: 'Em Podcast: episódios do Spotify.', colecao: 'podcast_episodios', novo: () => openModalNovoEpisodio(), rotuloNovo: 'Novo episódio' },
+  ] },
+  { titulo: 'Mural da turma', sub: 'Recados e novidades na Home do aluno.', itens: [
+    { id: 'mural:avisos', nome: 'Avisos', icone: 'fa-bullhorn', onde: 'Na Home, em Avisos.', colecao: 'mural_avisos', novo: () => openModalNovoAviso(), rotuloNovo: 'Novo aviso' },
+    { id: 'mural:banners', nome: 'Banners', icone: 'fa-image', onde: 'No carrossel do topo da Home.', colecao: 'mural_banners', novo: () => openModalNovoBanner(), rotuloNovo: 'Novo banner' },
+    { id: 'mural:eventos', nome: 'Eventos', icone: 'fa-calendar-star', onde: 'Nos próximos eventos da Home.', colecao: 'mural_eventos', novo: () => openModalNovoEventoMural(), rotuloNovo: 'Novo evento' },
+    { id: 'mural:albuns', nome: 'Galeria', icone: 'fa-images', onde: 'Nos álbuns de fotos da Home.', colecao: 'mural_albuns', novo: () => openModalNovoAlbum(), rotuloNovo: 'Novo álbum' },
+  ] },
+  { titulo: 'Agenda', sub: 'Datas que o aluno precisa saber.', itens: [
+    { id: 'cronograma', nome: 'Cronograma', icone: 'fa-calendar-days', onde: 'No Cronograma do aluno: provas, prazos e encontros.', colecao: 'eventos', novo: () => openModalAddEvento(formatarDataISO(new Date())), rotuloNovo: 'Marcar data' },
+  ] },
+  { titulo: 'Divulgação', sub: 'Aberto a qualquer pessoa, sem login.', itens: [
+    { id: 'vitrine', nome: 'Vitrine pública', icone: 'fa-store', onde: 'Na página pública: tema da semana e vídeos curtos.', colecao: 'vitrine', novo: () => openModalItemVitrine('tema'), rotuloNovo: 'Tema da semana',
+      extras: [{ rotulo: 'Vídeo curto', icone: 'fa-video', acao: () => openModalItemVitrine('video') }] },
+  ] },
+];
+const SECOES_CONTEUDO = GRUPOS_CONTEUDO.flatMap(g => g.itens);
 
 function adminConteudo(el) {
-  el.innerHTML = `
-    <div class="page-header-premium">
-      <div class="page-header-premium-inner">
-        <div class="page-header-premium-left">
-          <div class="page-header-icon"><i class="fas fa-layer-group"></i></div>
-          <div>
-            <div class="page-header-title">Conteúdo</div>
-            <p class="page-header-sub">Gerencie aulas, materiais, podcasts e o cronograma da plataforma.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="subtabs" id="conteudo-subtabs">
-      <button class="subtab-btn active" onclick="setConteudoTab('mural')">Mural</button>
-      <button class="subtab-btn" onclick="setConteudoTab('aulas')">Aulas</button>
-      <button class="subtab-btn" onclick="setConteudoTab('materiais')">Materiais</button>
-      <button class="subtab-btn" onclick="setConteudoTab('biblioteca')">Biblioteca</button>
-      <button class="subtab-btn" onclick="setConteudoTab('podcast')">Podcast</button>
-      <button class="subtab-btn" onclick="setConteudoTab('cronograma')">Cronograma</button>
-      <button class="subtab-btn" onclick="setConteudoTab('vitrine')">Vitrine</button>
-    </div>
-    <div id="conteudo-tab-body"></div>
-  `;
+  el.innerHTML = `<div id="conteudo-area"></div>`;
   renderConteudoTab();
 }
 
 function setConteudoTab(tab) {
   adminConteudoTab = tab;
-  document.querySelectorAll('#conteudo-subtabs .subtab-btn').forEach((b,i) => {
-    b.classList.toggle('active', ['mural','aulas','materiais','biblioteca','podcast','cronograma','vitrine'][i] === tab);
-  });
+  if (tab.startsWith('mural:')) muralAdminSub = tab.slice(6);
   renderConteudoTab();
+  document.getElementById('page-content')?.scrollTo?.(0, 0);
+  window.scrollTo(0, 0);
+}
+
+function novoConteudo(id, extra = -1) {
+  document.querySelectorAll('.publicar-menu[open]').forEach(d => d.removeAttribute('open'));
+  const secao = SECOES_CONTEUDO.find(i => i.id === id);
+  if (extra >= 0) secao?.extras?.[extra]?.acao(); else secao?.novo();
 }
 
 function renderConteudoTab() {
+  const area = document.getElementById('conteudo-area');
+  if (!area) return;
+  const secao = SECOES_CONTEUDO.find(i => i.id === adminConteudoTab);
+  if (!secao) { adminConteudoTab = 'inicio'; return renderConteudoInicio(area); }
+
+  area.innerHTML = `
+    <nav class="conteudo-trilha" aria-label="Caminho">
+      <button type="button" onclick="setConteudoTab('inicio')"><i class="fas fa-arrow-left"></i> Conteúdo</button>
+      <span aria-hidden="true">/</span><strong>${secao.nome}</strong>
+    </nav>
+    <div class="conteudo-secao-topo">
+      <div class="conteudo-card-icone"><i class="fas ${secao.icone}"></i></div>
+      <div><h2>${secao.nome}</h2><p><i class="fas fa-eye"></i> ${secao.onde}</p></div>
+    </div>
+    <div id="conteudo-tab-body" class="conteudo-secao-corpo"></div>
+  `;
   const body = document.getElementById('conteudo-tab-body');
-  if (!body) return;
-  if (adminConteudoTab === 'mural') return renderConteudoMural(body);
-  if (adminConteudoTab === 'aulas') return renderConteudoAulas(body);
-  if (adminConteudoTab === 'materiais') return renderConteudoMateriais(body);
-  if (adminConteudoTab === 'biblioteca') return renderConteudoBiblioteca(body);
-  if (adminConteudoTab === 'podcast') return renderConteudoPodcast(body);
-  if (adminConteudoTab === 'cronograma') return renderConteudoCronograma(body);
-  if (adminConteudoTab === 'vitrine') return renderConteudoVitrine(body);
+  if (secao.id.startsWith('mural:')) return renderConteudoMural(body);
+  if (secao.id === 'aulas') return renderConteudoAulas(body);
+  if (secao.id === 'materiais') return renderConteudoMateriais(body);
+  if (secao.id === 'biblioteca') return renderConteudoBiblioteca(body);
+  if (secao.id === 'podcast') return renderConteudoPodcast(body);
+  if (secao.id === 'cronograma') return renderConteudoCronograma(body);
+  if (secao.id === 'vitrine') return renderConteudoVitrine(body);
+}
+
+function renderConteudoInicio(area) {
+  area.innerHTML = `
+    <div class="conteudo-inicio-topo">
+      <div>
+        <h2>O que você publica para a turma</h2>
+        <p>Escolha uma área para ver e editar o que já existe, ou publique algo novo.</p>
+      </div>
+      <details class="publicar-menu">
+        <summary class="btn btn-primary"><i class="fas fa-plus"></i> Publicar</summary>
+        <div class="publicar-menu-lista">
+          ${GRUPOS_CONTEUDO.map(g => `
+            <div class="publicar-menu-grupo">${g.titulo}</div>
+            ${g.itens.map(i => `<button type="button" onclick="novoConteudo('${i.id}')"><i class="fas ${i.icone}"></i> ${i.rotuloNovo}</button>
+              ${(i.extras || []).map((x, n) => `<button type="button" onclick="novoConteudo('${i.id}', ${n})"><i class="fas ${x.icone}"></i> ${x.rotulo}</button>`).join('')}`).join('')}`).join('')}
+        </div>
+      </details>
+    </div>
+    ${GRUPOS_CONTEUDO.filter(g => g.itens.length > 1).map(htmlGrupoConteudo).join('')}
+    <div class="conteudo-grupos-curtos">${GRUPOS_CONTEUDO.filter(g => g.itens.length === 1).map(htmlGrupoConteudo).join('')}</div>
+  `;
+  contarConteudos();
+}
+
+function htmlGrupoConteudo(g) {
+  return `
+      <section class="conteudo-grupo">
+        <div class="conteudo-grupo-topo"><h3>${g.titulo}</h3><span>${g.sub}</span></div>
+        <div class="conteudo-cards">
+          ${g.itens.map(i => `
+            <div class="conteudo-card" role="button" tabindex="0" onclick="setConteudoTab('${i.id}')" onkeydown="if(event.key==='Enter')setConteudoTab('${i.id}')">
+              <div class="conteudo-card-icone"><i class="fas ${i.icone}"></i></div>
+              <div class="conteudo-card-info"><strong>${i.nome}</strong><span>${i.onde}</span></div>
+              <div class="conteudo-card-rodape">
+                <span class="conteudo-card-num" data-contagem="${i.colecao}">…</span>
+                <button type="button" class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); novoConteudo('${i.id}')"><i class="fas fa-plus"></i> ${i.rotuloNovo}</button>
+              </div>
+            </div>`).join('')}
+        </div>
+      </section>`;
+}
+
+function contarConteudos() {
+  [...new Set(SECOES_CONTEUDO.map(i => i.colecao))].forEach(async (colecao) => {
+    let texto = '—';
+    try {
+      const n = (await db.collection(colecao).get()).size;
+      texto = n === 0 ? 'Nada ainda' : `${n} ${n === 1 ? 'item' : 'itens'}`;
+    } catch (e) { console.error('Contagem de conteúdo:', colecao, e); }
+    document.querySelectorAll(`[data-contagem="${colecao}"]`).forEach(el => { el.textContent = texto; });
+  });
 }
 
 /* ── VITRINE PÚBLICA ──────────────────────────────────────────────
@@ -16032,7 +16160,7 @@ async function renderConteudoAulas(body) {
                   </div>
                   <div class="mural-admin-info">
                     <strong>${a.nome || ''}</strong>
-                    <span>${(a.disciplinas || []).join(', ') || '—'} · ${turmasNomes}</span>
+                    <span>${(a.disciplinas || []).map(id => disciplinasDoFirebase.find(d => d.id === id)?.nome || id).join(', ') || '—'} · ${turmasNomes}</span>
                     <span>${(a.exercicios || []).length} exercício(s) cadastrado(s)</span>
                   </div>
                   <span class="badge ${a.status === 'publicada' ? 'badge-green' : 'badge-gray'}">${a.status === 'publicada' ? 'Publicada' : 'Rascunho'}</span>
@@ -16040,7 +16168,7 @@ async function renderConteudoAulas(body) {
                     <button class="btn btn-ghost btn-sm" onclick="toggleAulaPublicada('${a.id}', ${a.status !== 'publicada'})" title="${a.status === 'publicada' ? 'Despublicar' : 'Publicar'}"><i class="fas fa-${a.status === 'publicada' ? 'eye-slash' : 'eye'}"></i> ${a.status === 'publicada' ? 'Despublicar' : 'Publicar'}</button>
                     <button class="btn btn-ghost btn-sm" onclick="openModalNovaAula('${a.id}')" title="Editar"><i class="fas fa-edit"></i> Editar</button>
                     <button class="btn btn-ghost btn-sm" onclick="abrirCorrecaoExerciciosAula('${a.id}')" title="Ver respostas dos alunos"><i class="fas fa-check-double"></i> Respostas</button>
-                    <button class="btn btn-danger btn-sm" onclick="deleteAula('${a.id}')" title="Excluir"><i class="fas fa-trash"></i> Excluir</button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteAula('${a.id}')" title="Excluir" aria-label="Excluir"><i class="fas fa-trash"></i></button>
                   </div>
                 </div>
               `;
