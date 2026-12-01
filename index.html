@@ -16,6 +16,7 @@ window.MARCA = {
   nomeCurto: 'Portfólio',           // palavra grande do logo
   descritor: 'Gestão Tecnológica',  // linha pequena do logo
   logoUrl: null,                    // imagem do símbolo (PNG/SVG); sem ela, usa o símbolo padrão
+  whatsapp: null,                   // só números com DDI, ex. '5591999999999': vira o botão "Quero ser aluno" da vitrine
   cores: {
     primaria: '#4B2D83',
     primariaEscura: '#3A2266',
@@ -2552,6 +2553,47 @@ table.data-table tbody tr:hover td { background: rgba(var(--blue-rgb),0.05); }
   font: inherit; font-weight: 600; cursor: pointer; text-decoration: none;
 }
 .gravacoes-mentoria { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+
+/* ======= VITRINE PÚBLICA (sem login) ======= */
+#vitrine-publica { position: fixed; inset: 0; z-index: 9500; overflow-y: auto; background: var(--bg); color: var(--text); font-family: 'Poppins', sans-serif; }
+.vitrine-topo { background: var(--blue); color: var(--off-white); }
+.vitrine-topo-inner, .vitrine-secao { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+.vitrine-topo-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; padding-bottom: 1rem; }
+.vitrine-hero { padding: 2.2rem 0 3rem; }
+.vitrine-hero h1 { font-size: clamp(1.6rem, 4.5vw, 2.6rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; max-width: 680px; }
+.vitrine-hero h1 em { font-style: normal; color: var(--yellow); }
+.vitrine-hero p { margin-top: 0.8rem; max-width: 560px; color: var(--muted-azul); font-size: 1rem; line-height: 1.6; }
+.vitrine-secao { padding-top: 2.2rem; }
+.vitrine-secao h2 { font-size: 1.25rem; font-weight: 800; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.6rem; }
+.vitrine-secao h2 i { color: var(--azul-texto); }
+.vitrine-tema-destaque { background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem; box-shadow: var(--shadow); }
+.vitrine-rotulo { display: inline-block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--azul-texto); margin-bottom: 0.5rem; }
+.vitrine-tema-destaque h3 { font-size: 1.35rem; font-weight: 800; line-height: 1.3; margin-bottom: 0.8rem; }
+.vitrine-texto { white-space: pre-line; line-height: 1.7; font-size: 0.92rem; color: var(--text); }
+.vitrine-aviso { margin-top: 1.2rem; padding: 0.9rem 1rem; border-radius: 12px; background: rgba(var(--blue-rgb),0.07); font-size: 0.85rem; color: var(--text-muted); }
+.vitrine-temas-lista { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+.vitrine-temas-lista details { background: var(--card-bg); border: 1px solid var(--border); border-radius: 14px; padding: 0.9rem 1.1rem; }
+.vitrine-temas-lista summary { cursor: pointer; font-weight: 700; font-size: 0.95rem; }
+.vitrine-temas-lista summary span { font-weight: 500; color: var(--text-muted); font-size: 0.8rem; margin-left: 0.4rem; }
+.vitrine-temas-lista .vitrine-texto { margin-top: 0.8rem; }
+.vitrine-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.vitrine-video { background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.vitrine-video-midia { position: relative; aspect-ratio: 16 / 9; background: var(--navy); }
+.vitrine-video-midia.vertical { aspect-ratio: 9 / 16; }
+.vitrine-video-midia iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.vitrine-video-link { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; color: var(--off-white); text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+.vitrine-video-link i { font-size: 2.4rem; color: var(--yellow); }
+.vitrine-video-info { padding: 0.9rem 1rem 1.1rem; }
+.vitrine-video-info strong { display: block; font-size: 0.92rem; line-height: 1.35; }
+.vitrine-video-info p { margin-top: 0.35rem; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+.vitrine-cta { margin: 2.6rem auto 0; max-width: 1040px; padding: 0 16px; }
+.vitrine-cta-box { background: var(--navy); color: var(--off-white); border-radius: 24px; padding: 2rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; flex-wrap: wrap; }
+.vitrine-cta-box h2 { font-size: 1.3rem; font-weight: 800; }
+.vitrine-cta-box p { margin-top: 0.4rem; color: var(--muted-azul); font-size: 0.9rem; max-width: 520px; line-height: 1.55; }
+.vitrine-rodape { text-align: center; padding: 2rem 16px 2.5rem; font-size: 0.78rem; color: var(--text-muted); }
+.vitrine-vazio { padding: 1.2rem; border-radius: 14px; border: 1px dashed var(--border); color: var(--text-muted); font-size: 0.88rem; }
+.login-vitrine-link { display: block; text-align: center; margin-top: 1.1rem; font-size: 0.85rem; font-weight: 600; color: var(--azul-texto); text-decoration: none; }
+.login-vitrine-link:hover { text-decoration: underline; }
 .gravacao-player { position: relative; background: #000; border-radius: 12px; overflow: hidden; }
 .gravacao-player video { display: block; width: 100%; max-height: 70vh; }
 .gravacao-marca {
@@ -3088,7 +3130,7 @@ body.sala-dock .main-content { margin-right: 360px; }
 /* PortfólioTec — manual de identidade visual 1.0 */
 .marca-icone .m-fundo { fill: var(--m-fundo, var(--blue)); }
 .marca-icone .m-arco { fill: none; stroke: var(--m-arco, var(--yellow)); stroke-width: 10; stroke-linecap: round; }
-.sidebar-logo .marca, svg.marca-icone[style*="26px"] { --m-fundo: #FFFFFF; --m-arco: var(--blue); }
+.sidebar-logo .marca, .vitrine-topo .marca, svg.marca-icone[style*="26px"] { --m-fundo: #FFFFFF; --m-arco: var(--blue); }
 .marca { align-items: center; }
 .marca-texto { flex-direction: column-reverse; }
 .marca-nome { font-weight: 800; letter-spacing: -0.03em; }
@@ -3152,6 +3194,7 @@ body.sala-dock .main-content { margin-right: 360px; }
         <button class="login-btn" onclick="doLogin()">
           <i class="fas fa-sign-in-alt"></i> Entrar
         </button>
+        <a class="login-vitrine-link" href="?vitrine">Ainda não é aluno? Veja temas e dicas gratuitas</a>
       </div>
     </div>
   </div>
@@ -3806,6 +3849,17 @@ function montarDocsSimulados() {
     [['Competência 1: principais desvios', 'demo_disc_3'], ['Como montar uma tese forte', 'demo_disc_1'], ['Proposta de intervenção: os 5 elementos', 'demo_disc_1'],
       ['Repertório produtivo x repertório de bolso', 'demo_disc_2'], ['Coesão: conectivos sem repetição', 'demo_disc_3'], ['Estrutura do parágrafo argumentativo', 'demo_disc_1']]
       .forEach(([nome, disc], i) => docs.push(['aulas', 'demo_aula_' + (i + 1), { nome, descricao: 'Aula gravada com exemplos e exercícios.', disciplinas: [disc], turmasIds: [], youtubeId: null, capaUrl: null, capaPath: null, exercicios: [], materiais: [], status: 'publicada', ordem: i, criadoEm: diasAtras(100 - i * 9), publicadoEm: diasAtras(100 - i * 9) }]));
+    // Vitrine pública: temas semanais e vídeos curtos de exemplo
+    docs.push(['vitrine', 'demo_vit_tema_1', { tipo: 'tema', publicado: true, criadoEm: diasAtras(1), link: null, youtubeId: null,
+      titulo: 'Os desafios para garantir o acesso à leitura no Brasil',
+      texto: 'A partir da leitura dos textos motivadores e com base nos conhecimentos construídos ao longo de sua formação, redija um texto dissertativo-argumentativo em modalidade escrita formal da língua portuguesa sobre o tema "Os desafios para garantir o acesso à leitura no Brasil", apresentando proposta de intervenção que respeite os direitos humanos.\n\nTexto I: dados de pesquisas nacionais mostram que uma parcela grande da população não leu nenhum livro nos últimos meses.\nTexto II: bibliotecas públicas e escolares concentram-se nas capitais e em bairros centrais.' }]);
+    docs.push(['vitrine', 'demo_vit_tema_2', { tipo: 'tema', publicado: true, criadoEm: diasAtras(8), link: null, youtubeId: null,
+      titulo: 'Caminhos para combater a desinformação nas redes sociais',
+      texto: 'Redija um texto dissertativo-argumentativo sobre o tema "Caminhos para combater a desinformação nas redes sociais", com proposta de intervenção detalhada (agente, ação, meio, finalidade e detalhamento).' }]);
+    [['3 erros que tiram pontos na Competência 1', 'Concordância, vírgula e crase: o que mais aparece nas correções.'],
+     ['Como fazer uma proposta de intervenção completa', 'Os 5 elementos em menos de um minuto.'],
+     ['Repertório que funciona em qualquer tema', 'Como escolher e, principalmente, como usar.']]
+      .forEach(([titulo, texto], i) => docs.push(['vitrine', 'demo_vit_video_' + (i + 1), { tipo: 'video', publicado: true, criadoEm: diasAtras(2 + i * 3), link: null, youtubeId: null, titulo, texto }]));
     return docs.filter(function (d) { return !(d[0] === 'notificacoes' && d[2].tipo === 'tema_novo'); }).map(function (d) { if (d[0] === 'temas' && d[2].argo) { var x = Object.assign({}, d[2]); delete x.argo; return [d[0], d[1], x]; } return d; });
   })();
   window.__demoSemear(dados);
@@ -14729,6 +14783,7 @@ function adminConteudo(el) {
       <button class="subtab-btn" onclick="setConteudoTab('biblioteca')">Biblioteca</button>
       <button class="subtab-btn" onclick="setConteudoTab('podcast')">Podcast</button>
       <button class="subtab-btn" onclick="setConteudoTab('cronograma')">Cronograma</button>
+      <button class="subtab-btn" onclick="setConteudoTab('vitrine')">Vitrine</button>
     </div>
     <div id="conteudo-tab-body"></div>
   `;
@@ -14738,7 +14793,7 @@ function adminConteudo(el) {
 function setConteudoTab(tab) {
   adminConteudoTab = tab;
   document.querySelectorAll('#conteudo-subtabs .subtab-btn').forEach((b,i) => {
-    b.classList.toggle('active', ['mural','aulas','materiais','biblioteca','podcast','cronograma'][i] === tab);
+    b.classList.toggle('active', ['mural','aulas','materiais','biblioteca','podcast','cronograma','vitrine'][i] === tab);
   });
   renderConteudoTab();
 }
@@ -14752,7 +14807,223 @@ function renderConteudoTab() {
   if (adminConteudoTab === 'biblioteca') return renderConteudoBiblioteca(body);
   if (adminConteudoTab === 'podcast') return renderConteudoPodcast(body);
   if (adminConteudoTab === 'cronograma') return renderConteudoCronograma(body);
+  if (adminConteudoTab === 'vitrine') return renderConteudoVitrine(body);
 }
+
+/* ── VITRINE PÚBLICA ──────────────────────────────────────────────
+   Temas semanais (sem correção) e vídeos curtos, abertos a quem não tem
+   login. A professora publica em Conteúdo > Vitrine; o público vê em ?vitrine. */
+let vitrineCache = [];
+
+function escAttr(v) { return sanitize(v).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+
+function dataCurtaVitrine(ts) {
+  const ms = tsParaMs(ts);
+  return ms ? new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }) : '';
+}
+
+function midiaVideoVitrine(v) {
+  const youtubeId = v.youtubeId || extrairYoutubeId(v.link);
+  const vertical = /\/shorts\/|instagram\.com|tiktok\.com/i.test(v.link || '') || (!v.link && !youtubeId);
+  if (youtubeId) {
+    return `<div class="vitrine-video-midia${vertical ? ' vertical' : ''}"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(youtubeId)}" title="${escAttr(v.titulo || 'Vídeo')}" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`;
+  }
+  if (/^https?:\/\//i.test(v.link || '')) {
+    const rede = /instagram\.com/i.test(v.link) ? 'no Instagram' : /tiktok\.com/i.test(v.link) ? 'no TikTok' : '';
+    return `<div class="vitrine-video-midia vertical"><a class="vitrine-video-link" href="${escAttr(v.link)}" target="_blank" rel="noopener"><i class="fas fa-circle-play"></i>Assistir ${rede}</a></div>`;
+  }
+  return `<div class="vitrine-video-midia vertical"><div class="vitrine-video-link"><i class="fas fa-circle-play"></i>Vídeo de exemplo</div></div>`;
+}
+
+async function carregarVitrine({ soPublicados }) {
+  const ref = soPublicados ? db.collection('vitrine').where('publicado', '==', true) : db.collection('vitrine');
+  const snap = await ref.get();
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (tsParaMs(b.criadoEm) || 0) - (tsParaMs(a.criadoEm) || 0));
+}
+
+async function renderConteudoVitrine(body) {
+  body.innerHTML = `<div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Carregando vitrine...</p></div>`;
+  try { vitrineCache = await carregarVitrine({ soPublicados: false }); }
+  catch (err) { console.error('Vitrine:', err); vitrineCache = []; }
+  body.innerHTML = `
+    <div class="alert-card" style="background:rgba(var(--blue-rgb),0.06);border-color:rgba(var(--blue-rgb),0.2);margin-bottom:1rem">
+      <i class="fas fa-store" style="color:var(--azul-texto)"></i>
+      <div><div class="alert-text">Conteúdo gratuito, aberto a qualquer pessoa</div>
+      <div class="alert-sub">Temas semanais (sem correção) e vídeos curtos aparecem na página pública, sem login. É a vitrine para atrair novos alunos.</div></div>
+    </div>
+    <div class="table-toolbar" style="gap:0.5rem;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="abrirVitrinePublica()"><i class="fas fa-arrow-up-right-from-square"></i> Ver página pública</button>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="openModalItemVitrine('tema')"><i class="fas fa-pen-nib"></i> Tema da semana</button>
+        <button class="btn btn-primary" onclick="openModalItemVitrine('video')"><i class="fas fa-video"></i> Vídeo curto</button>
+      </div>
+    </div>
+    <div class="mural-admin-list">
+      ${vitrineCache.map(item => `
+        <div class="mural-admin-item">
+          <div class="mural-admin-thumb" style="display:flex;align-items:center;justify-content:center;background:var(--bg)"><i class="fas ${item.tipo === 'video' ? 'fa-video' : 'fa-pen-nib'}" style="font-size:1.2rem;color:var(--azul-texto)"></i></div>
+          <div class="mural-admin-info">
+            <strong>${sanitize(item.titulo || '')}</strong>
+            <span style="font-size:0.78rem;color:var(--text-muted)">${item.tipo === 'video' ? 'Vídeo curto' : 'Tema da semana'} · ${dataCurtaVitrine(item.criadoEm)} · ${item.publicado ? 'Publicado' : 'Oculto'}</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="alternarPublicacaoVitrine('${item.id}')"><i class="fas ${item.publicado ? 'fa-eye-slash' : 'fa-eye'}"></i> ${item.publicado ? 'Ocultar' : 'Publicar'}</button>
+          <button class="btn btn-danger btn-sm" onclick="excluirItemVitrine('${item.id}')"><i class="fas fa-trash"></i></button>
+        </div>`).join('') || `<div class="empty-state"><i class="fas fa-store"></i><p>Nada publicado ainda. Comece pelo tema desta semana.</p></div>`}
+    </div>
+  `;
+}
+
+function openModalItemVitrine(tipo) {
+  const ehTema = tipo === 'tema';
+  openModal('modal-item-vitrine', `
+    <div class="modal-header"><h3><i class="fas ${ehTema ? 'fa-pen-nib' : 'fa-video'}"></i> ${ehTema ? 'Tema da semana' : 'Vídeo curto'} na vitrine</h3><button class="modal-close" onclick="closeModal('modal-item-vitrine')">✕</button></div>
+    <div class="modal-body">
+      ${ehTema && temasDoFirebase.length ? `
+      <div class="form-group"><label>Aproveitar um tema da plataforma (opcional)</label>
+        <select id="vitrine-copiar-tema" onchange="copiarTemaParaVitrine(this.value)">
+          <option value="">Escrever do zero</option>
+          ${temasDoFirebase.map(t => `<option value="${t.id}">${sanitize(t.titulo || '')}</option>`).join('')}
+        </select></div>` : ''}
+      <div class="form-group"><label>Título *</label><input id="vitrine-titulo" maxlength="160" placeholder="${ehTema ? 'Ex: Os desafios da saúde mental dos jovens no Brasil' : 'Ex: 3 erros que tiram pontos na Competência 1'}"></div>
+      ${ehTema
+        ? `<div class="form-group"><label>Proposta e textos de apoio *</label><textarea id="vitrine-texto" rows="8" maxlength="6000" placeholder="Escreva a proposta de redação e, se quiser, textos motivadores."></textarea></div>`
+        : `<div class="form-group"><label>Link do vídeo *</label><input id="vitrine-link" placeholder="YouTube (inclusive Shorts) ou Instagram"></div>
+           <div class="form-group"><label>Descrição</label><textarea id="vitrine-texto" rows="3" maxlength="600" placeholder="Uma frase sobre o vídeo."></textarea></div>`}
+      <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.88rem;cursor:pointer"><input type="checkbox" id="vitrine-publicado" class="chk" checked> Publicar agora</label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-item-vitrine')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-salvar-vitrine" onclick="salvarItemVitrine('${tipo}')"><i class="fas fa-check"></i> Salvar</button>
+    </div>
+  `);
+}
+
+function copiarTemaParaVitrine(temaId) {
+  const t = temasDoFirebase.find(x => x.id === temaId);
+  if (!t) return;
+  document.getElementById('vitrine-titulo').value = t.titulo || '';
+  document.getElementById('vitrine-texto').value = t.descricao || '';
+}
+
+async function salvarItemVitrine(tipo) {
+  const titulo = document.getElementById('vitrine-titulo')?.value.trim();
+  const texto = document.getElementById('vitrine-texto')?.value.trim() || '';
+  const link = document.getElementById('vitrine-link')?.value.trim() || '';
+  if (!titulo) { showToast('Dê um título.'); return; }
+  if (tipo === 'tema' && !texto) { showToast('Escreva a proposta do tema.'); return; }
+  if (tipo === 'video' && !/^https?:\/\//i.test(link)) { showToast('Cole o link completo do vídeo (começando com https://).'); return; }
+  const btn = document.getElementById('btn-salvar-vitrine');
+  if (btn) btn.disabled = true;
+  try {
+    await db.collection('vitrine').add({
+      tipo, titulo, texto, link: link || null, youtubeId: tipo === 'video' ? extrairYoutubeId(link) : null,
+      publicado: !!document.getElementById('vitrine-publicado')?.checked,
+      criadoEm: firebase.firestore.FieldValue.serverTimestamp(),
+    });
+    closeModal('modal-item-vitrine');
+    showToast('Salvo na vitrine.');
+    renderConteudoTab();
+  } catch (err) {
+    console.error('Salvar na vitrine:', err);
+    showToast('Não foi possível salvar.');
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function alternarPublicacaoVitrine(id) {
+  const item = vitrineCache.find(x => x.id === id);
+  if (!item) return;
+  try { await db.collection('vitrine').doc(id).update({ publicado: !item.publicado }); renderConteudoTab(); }
+  catch (err) { console.error(err); showToast('Não foi possível alterar.'); }
+}
+
+async function excluirItemVitrine(id) {
+  if (!await confirmar('Excluir este item da vitrine?')) return;
+  try { await db.collection('vitrine').doc(id).delete(); showToast('Excluído.'); renderConteudoTab(); }
+  catch (err) { console.error(err); showToast('Não foi possível excluir.'); }
+}
+
+let tituloAntesDaVitrine = null;
+
+async function abrirVitrinePublica() {
+  fecharVitrinePublica();
+  tituloAntesDaVitrine = document.title;
+  document.title = `Temas de redação e dicas gratuitas | ${MARCA.nome}`;
+  const el = document.createElement('div');
+  el.id = 'vitrine-publica';
+  el.innerHTML = `
+    <header class="vitrine-topo">
+      <div class="vitrine-topo-inner">
+        <div class="marca" role="img" aria-label="${escAttr(MARCA.nome)}" style="--marca-icone-w:38px">
+          ${simboloMarcaHTML()}
+          <span class="marca-texto" aria-hidden="true"><span class="marca-curso">${sanitize(MARCA.descritor)}</span><span class="marca-nome">${sanitize(MARCA.nomeCurto)}</span></span>
+        </div>
+        <button class="btn btn-yellow btn-sm" onclick="fecharVitrinePublica()"><i class="fas fa-right-to-bracket"></i> ${currentUser ? 'Voltar à plataforma' : 'Área do aluno'}</button>
+      </div>
+      <div class="vitrine-topo-inner vitrine-hero" style="display:block">
+        <h1>Redação nota mil começa com <em>prática toda semana</em>.</h1>
+        <p>Tema da semana, dicas em vídeo e o caminho para escrever melhor no ENEM. Gratuito, sem cadastro.</p>
+      </div>
+    </header>
+    <main id="vitrine-conteudo"><div class="vitrine-secao"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i><p>Carregando...</p></div></div></main>
+    <section class="vitrine-cta">
+      <div class="vitrine-cta-box">
+        <div>
+          <h2>Quer correção e mentoria individual?</h2>
+          <p>Alunos recebem correção detalhada por competência, aulas gravadas, materiais e mentorias em vídeo que ficam gravadas para rever quando quiser.</p>
+        </div>
+        ${MARCA.whatsapp
+          ? `<a class="btn btn-yellow" href="https://wa.me/${encodeURIComponent(MARCA.whatsapp)}?text=${encodeURIComponent('Olá! Vi a vitrine e quero saber como ser aluno.')}" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> Quero ser aluno</a>`
+          : `<button class="btn btn-yellow" onclick="fecharVitrinePublica()"><i class="fas fa-right-to-bracket"></i> Já sou aluno</button>`}
+      </div>
+    </section>
+    <footer class="vitrine-rodape">© ${new Date().getFullYear()} ${sanitize(MARCA.nome)}</footer>
+  `;
+  document.body.appendChild(el);
+
+  const alvo = el.querySelector('#vitrine-conteudo');
+  let itens = [];
+  try { itens = await carregarVitrine({ soPublicados: true }); }
+  catch (err) { console.error('Vitrine pública:', err); }
+  if (!el.isConnected) return;
+  const temas = itens.filter(i => i.tipo === 'tema');
+  const videos = itens.filter(i => i.tipo === 'video');
+  const [atual, ...anteriores] = temas;
+  alvo.innerHTML = `
+    <section class="vitrine-secao">
+      <h2><i class="fas fa-pen-nib"></i> Tema da semana</h2>
+      ${atual ? `
+        <article class="vitrine-tema-destaque">
+          <span class="vitrine-rotulo">Publicado em ${dataCurtaVitrine(atual.criadoEm)}</span>
+          <h3>${sanitize(atual.titulo)}</h3>
+          <div class="vitrine-texto">${sanitize(atual.texto || '')}</div>
+          <div class="vitrine-aviso"><i class="fas fa-circle-info"></i> Tema para praticar por conta própria. Correção e devolutiva individual são exclusivas para alunos.</div>
+        </article>
+        ${anteriores.length ? `<div class="vitrine-temas-lista">${anteriores.map(t => `
+          <details><summary>${sanitize(t.titulo)}<span>${dataCurtaVitrine(t.criadoEm)}</span></summary><div class="vitrine-texto">${sanitize(t.texto || '')}</div></details>`).join('')}</div>` : ''}
+      ` : `<div class="vitrine-vazio">O tema desta semana sai em breve.</div>`}
+    </section>
+    <section class="vitrine-secao">
+      <h2><i class="fas fa-video"></i> Dicas em vídeo</h2>
+      ${videos.length ? `<div class="vitrine-videos">${videos.map(v => `
+        <article class="vitrine-video">
+          ${midiaVideoVitrine(v)}
+          <div class="vitrine-video-info"><strong>${sanitize(v.titulo)}</strong>${v.texto ? `<p>${sanitize(v.texto)}</p>` : ''}</div>
+        </article>`).join('')}</div>` : `<div class="vitrine-vazio">Os vídeos chegam em breve.</div>`}
+    </section>
+  `;
+}
+
+function fecharVitrinePublica() {
+  const el = document.getElementById('vitrine-publica');
+  if (!el) return;
+  el.remove();
+  if (tituloAntesDaVitrine) document.title = tituloAntesDaVitrine;
+  if (new URLSearchParams(location.search).has('vitrine')) history.replaceState(null, '', location.pathname + location.hash);
+}
+
+if (new URLSearchParams(location.search).has('vitrine')) setTimeout(abrirVitrinePublica, 0);
 
 /* ── MURAL (admin) ──────────────────────────────────────────────── */
 let muralAdminSub = 'banners';
