@@ -2542,6 +2542,7 @@ table.data-table tbody tr:hover td { background: rgba(var(--blue-rgb),0.05); }
 }
 .sala-gravando[hidden] { display: none; }
 .sala-gravando i { font-size: 0.5rem; animation: pulsarGravando 1.2s infinite; }
+.sala-gravando i::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; vertical-align: middle; }
 @keyframes pulsarGravando { 50% { opacity: 0.3; } }
 .aviso-gravacao {
   position: fixed; left: 16px; bottom: 16px; z-index: 10020; max-width: calc(100vw - 32px);
@@ -3245,6 +3246,447 @@ body.sala-dock .main-content { margin-right: 360px; }
 .sala-corr-chamada:not(.chamando) .sala-corr-chamada-icone { background: var(--mostarda-viva); color: var(--navy); }
 .sala-corr-chamada:not(.chamando) .sala-corr-chamada-rotulo { color: var(--azul-texto); }
 .sala-corr-chamada:not(.chamando) .sala-corr-chamada-dica { color: var(--text-muted); }
+</style>
+<style id="icones-portfolio">
+/* ======= ÍCONES PORTFÓLIO =======
+   Traço fino (Phosphor Regular) no lugar dos ícones sólidos do Font Awesome.
+   As telas continuam usando as classes fa-*; aqui só muda o desenho. */
+@font-face {
+  font-family: "Phosphor";
+  src: url("https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/Phosphor.woff2") format("woff2"),
+       url("https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/Phosphor.woff") format("woff");
+  font-weight: normal; font-style: normal; font-display: block;
+}
+.fa-spinner::before,
+.fa-check::before,
+.fa-trash::before,
+.fa-book::before,
+.fa-video::before,
+.fa-times::before,
+.fa-exclamation-triangle::before,
+.fa-plus::before,
+.fa-triangle-exclamation::before,
+.fa-pen-nib::before,
+.fa-pen::before,
+.fa-stopwatch::before,
+.fa-file-pdf::before,
+.fa-eye::before,
+.fa-exclamation-circle::before,
+.fa-chevron-right::before,
+.fa-search::before,
+.fa-play::before,
+.fa-paper-plane::before,
+.fa-hourglass-half::before,
+.fa-circle-info::before,
+.fa-chevron-left::before,
+.fa-chart-line::before,
+.fa-users::before,
+.fa-paperclip::before,
+.fa-edit::before,
+.fa-circle-play::before,
+.fa-check-circle::before,
+.fa-book-open::before,
+.fa-sign-in-alt::before,
+.fa-download::before,
+.fa-calendar-alt::before,
+.fa-user-graduate::before,
+.fa-save::before,
+.fa-list-check::before,
+.fa-image::before,
+.fa-file-circle-check::before,
+.fa-clock-rotate-left::before,
+.fa-clock::before,
+.fa-circle-check::before,
+.fa-chalkboard::before,
+.fa-calendar-check::before,
+.fa-whatsapp::before,
+.fa-phone::before,
+.fa-microphone-lines::before,
+.fa-map-location-dot::before,
+.fa-layer-group::before,
+.fa-folder-open::before,
+.fa-file-lines::before,
+.fa-file::before,
+.fa-bullhorn::before,
+.fa-xmark::before,
+.fa-user-plus::before,
+.fa-upload::before,
+.fa-robot::before,
+.fa-ranking-star::before,
+.fa-moon::before,
+.fa-key::before,
+.fa-info-circle::before,
+.fa-file-import::before,
+.fa-file-excel::before,
+.fa-circle-exclamation::before,
+.fa-circle::before,
+.fa-check-double::before,
+.fa-calendar-days::before,
+.fa-calendar::before,
+.fa-arrow-left::before,
+.fa-video-slash::before,
+.fa-unlock-keyhole::before,
+.fa-trophy::before,
+.fa-spotify::before,
+.fa-sack-dollar::before,
+.fa-pen-fancy::before,
+.fa-pause::before,
+.fa-palette::before,
+.fa-microscope::before,
+.fa-microphone::before,
+.fa-lock::before,
+.fa-lightbulb::before,
+.fa-language::before,
+.fa-landmark::before,
+.fa-inbox::before,
+.fa-images::before,
+.fa-history::before,
+.fa-hand-holding-dollar::before,
+.fa-flask::before,
+.fa-file-alt::before,
+.fa-database::before,
+.fa-compress::before,
+.fa-cog::before,
+.fa-chess-knight::before,
+.fa-chalkboard-user::before,
+.fa-calendar-star::before,
+.fa-calendar-day::before,
+.fa-bell::before,
+.fa-volume-up::before,
+.fa-user-slash::before,
+.fa-user-clock::before,
+.fa-user::before,
+.fa-theater-masks::before,
+.fa-sun::before,
+.fa-store::before,
+.fa-star::before,
+.fa-shield-alt::before,
+.fa-search-plus::before,
+.fa-search-minus::before,
+.fa-scroll::before,
+.fa-scale-balanced::before,
+.fa-rotate::before,
+.fa-rocket::before,
+.fa-right-to-bracket::before,
+.fa-redo::before,
+.fa-puzzle-piece::before,
+.fa-podcast::before,
+.fa-person-chalkboard::before,
+.fa-pen-to-square::before,
+.fa-music::before,
+.fa-lock-open::before,
+.fa-link::before,
+.fa-laptop::before,
+.fa-infinity::before,
+.fa-id-card::before,
+.fa-headphones::before,
+.fa-graduation-cap::before,
+.fa-globe::before,
+.fa-gem::before,
+.fa-film::before,
+.fa-file-word::before,
+.fa-file-pen::before,
+.fa-feather::before,
+.fa-eye-slash::before,
+.fa-expand::before,
+.fa-dna::before,
+.fa-crown::before,
+.fa-computer::before,
+.fa-code::before,
+.fa-circle-xmark::before,
+.fa-check-square::before,
+.fa-chart-pie::before,
+.fa-chart-column::before,
+.fa-camera::before,
+.fa-calendar-plus::before,
+.fa-calculator::before,
+.fa-brain::before,
+.fa-box-archive::before,
+.fa-bolt::before,
+.fa-arrow-right::before,
+.fa-youtube::before,
+.fa-volume-xmark::before,
+.fa-volume-mute::before,
+.fa-users-rectangle::before,
+.fa-user-shield::before,
+.fa-user-circle::before,
+.fa-unlock::before,
+.fa-undo::before,
+.fa-tachometer-alt::before,
+.fa-table-columns::before,
+.fa-stop::before,
+.fa-square-root-variable::before,
+.fa-spell-check::before,
+.fa-sliders::before,
+.fa-sign-out-alt::before,
+.fa-rotate-left::before,
+.fa-receipt::before,
+.fa-plus-circle::before,
+.fa-play-circle::before,
+.fa-photo-video::before,
+.fa-phone-slash::before,
+.fa-note-sticky::before,
+.fa-mug-hot::before,
+.fa-mouse-pointer::before,
+.fa-microphone-slash::before,
+.fa-list::before,
+.fa-keyboard::before,
+.fa-house::before,
+.fa-hourglass-end::before,
+.fa-home::before,
+.fa-highlighter::before,
+.fa-hand-paper::before,
+.fa-grip-vertical::before,
+.fa-grip::before,
+.fa-gear::before,
+.fa-gauge-high::before,
+.fa-forward::before,
+.fa-floppy-disk::before,
+.fa-flag-checkered::before,
+.fa-file-signature::before,
+.fa-file-powerpoint::before,
+.fa-file-export::before,
+.fa-eraser::before,
+.fa-ellipsis-vertical::before,
+.fa-desktop::before,
+.fa-crosshairs::before,
+.fa-comment-dots::before,
+.fa-comment::before,
+.fa-cloud-arrow-up::before,
+.fa-circle-question::before,
+.fa-circle-notch::before,
+.fa-circle-dot::before,
+.fa-chevron-down::before,
+.fa-chart-bar::before,
+.fa-chalkboard-teacher::before,
+.fa-calendar-xmark::before,
+.fa-calendar-week::before,
+.fa-bell-slash::before,
+.fa-bars::before,
+.fa-arrows-up-down::before,
+.fa-arrows-left-right-to-line::before,
+.fa-arrow-up-right-from-square::before,
+.fa-arrow-trend-up::before,
+.fa-arrow-trend-down::before {
+  font-family: "Phosphor" !important; font-weight: normal !important; font-style: normal;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  font-size: 1.2em; line-height: 1; vertical-align: -0.1em;
+}
+.fa-spin::before { vertical-align: 0; }
+
+/* Etiquetas retas, em caixa normal (combinam com o traço fino) */
+.badge { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 0.72rem; border-radius: 6px; padding: 0.25rem 0.55rem; }
+.fa-spinner::before { content: "\e66c"; }
+.fa-check::before { content: "\e182"; }
+.fa-trash::before { content: "\e4a6"; }
+.fa-book::before { content: "\e0e2"; }
+.fa-video::before { content: "\e4da"; }
+.fa-times::before { content: "\e4f6"; }
+.fa-exclamation-triangle::before { content: "\e4e0"; }
+.fa-plus::before { content: "\e3d4"; }
+.fa-triangle-exclamation::before { content: "\e4e0"; }
+.fa-pen-nib::before { content: "\e3ac"; }
+.fa-pen::before { content: "\e3aa"; }
+.fa-stopwatch::before { content: "\e492"; }
+.fa-file-pdf::before { content: "\e702"; }
+.fa-eye::before { content: "\e220"; }
+.fa-exclamation-circle::before { content: "\e4e2"; }
+.fa-chevron-right::before { content: "\e13a"; }
+.fa-search::before { content: "\e30c"; }
+.fa-play::before { content: "\e3d0"; }
+.fa-paper-plane::before { content: "\e398"; }
+.fa-hourglass-half::before { content: "\e2b8"; }
+.fa-circle-info::before { content: "\e2ce"; }
+.fa-chevron-left::before { content: "\e138"; }
+.fa-chart-line::before { content: "\e156"; }
+.fa-users::before { content: "\e4d6"; }
+.fa-paperclip::before { content: "\e39a"; }
+.fa-edit::before { content: "\e3b4"; }
+.fa-circle-play::before { content: "\e3d2"; }
+.fa-check-circle::before { content: "\e184"; }
+.fa-book-open::before { content: "\e0e6"; }
+.fa-sign-in-alt::before { content: "\e428"; }
+.fa-download::before { content: "\e20c"; }
+.fa-calendar-alt::before { content: "\e10a"; }
+.fa-user-graduate::before { content: "\e73e"; }
+.fa-save::before { content: "\e248"; }
+.fa-list-check::before { content: "\eadc"; }
+.fa-image::before { content: "\e2ca"; }
+.fa-file-circle-check::before { content: "\e606"; }
+.fa-clock-rotate-left::before { content: "\e1a0"; }
+.fa-clock::before { content: "\e19a"; }
+.fa-circle-check::before { content: "\e184"; }
+.fa-chalkboard::before { content: "\e5fc"; }
+.fa-calendar-check::before { content: "\e712"; }
+.fa-whatsapp::before { content: "\e5d0"; }
+.fa-phone::before { content: "\e3b8"; }
+.fa-microphone-lines::before { content: "\e75c"; }
+.fa-map-location-dot::before { content: "\e31a"; }
+.fa-layer-group::before { content: "\e466"; }
+.fa-folder-open::before { content: "\e256"; }
+.fa-file-lines::before { content: "\e23a"; }
+.fa-file::before { content: "\e230"; }
+.fa-bullhorn::before { content: "\e324"; }
+.fa-xmark::before { content: "\e4f6"; }
+.fa-user-plus::before { content: "\e4d0"; }
+.fa-upload::before { content: "\e4c0"; }
+.fa-robot::before { content: "\e762"; }
+.fa-ranking-star::before { content: "\ed62"; }
+.fa-moon::before { content: "\e330"; }
+.fa-key::before { content: "\e2d6"; }
+.fa-info-circle::before { content: "\e2ce"; }
+.fa-file-import::before { content: "\e61e"; }
+.fa-file-excel::before { content: "\eb22"; }
+.fa-circle-exclamation::before { content: "\e4e2"; }
+.fa-circle::before { content: "\e18a"; }
+.fa-check-double::before { content: "\e53a"; }
+.fa-calendar-days::before { content: "\e7b4"; }
+.fa-calendar::before { content: "\e10a"; }
+.fa-arrow-left::before { content: "\e058"; }
+.fa-video-slash::before { content: "\e4dc"; }
+.fa-unlock-keyhole::before { content: "\e300"; }
+.fa-trophy::before { content: "\e67e"; }
+.fa-spotify::before { content: "\e66e"; }
+.fa-sack-dollar::before { content: "\e78e"; }
+.fa-pen-fancy::before { content: "\e64a"; }
+.fa-pause::before { content: "\e39e"; }
+.fa-palette::before { content: "\e6c8"; }
+.fa-microscope::before { content: "\ec7a"; }
+.fa-microphone::before { content: "\e326"; }
+.fa-lock::before { content: "\e2fa"; }
+.fa-lightbulb::before { content: "\e2dc"; }
+.fa-language::before { content: "\e4a2"; }
+.fa-landmark::before { content: "\e0b4"; }
+.fa-inbox::before { content: "\e4aa"; }
+.fa-images::before { content: "\e836"; }
+.fa-history::before { content: "\e1a0"; }
+.fa-hand-holding-dollar::before { content: "\ea8c"; }
+.fa-flask::before { content: "\e79e"; }
+.fa-file-alt::before { content: "\e23a"; }
+.fa-database::before { content: "\e1de"; }
+.fa-compress::before { content: "\e09a"; }
+.fa-cog::before { content: "\e270"; }
+.fa-chess-knight::before { content: "\e2b0"; }
+.fa-chalkboard-user::before { content: "\e600"; }
+.fa-calendar-star::before { content: "\e8b2"; }
+.fa-calendar-day::before { content: "\e7b2"; }
+.fa-bell::before { content: "\e0ce"; }
+.fa-volume-up::before { content: "\e44a"; }
+.fa-user-slash::before { content: "\e4ce"; }
+.fa-user-clock::before { content: "\edec"; }
+.fa-user::before { content: "\e4c2"; }
+.fa-theater-masks::before { content: "\e9f4"; }
+.fa-sun::before { content: "\e472"; }
+.fa-store::before { content: "\e470"; }
+.fa-star::before { content: "\e46a"; }
+.fa-shield-alt::before { content: "\e40c"; }
+.fa-search-plus::before { content: "\e310"; }
+.fa-search-minus::before { content: "\e30e"; }
+.fa-scroll::before { content: "\eb7a"; }
+.fa-scale-balanced::before { content: "\e750"; }
+.fa-rotate::before { content: "\e094"; }
+.fa-rocket::before { content: "\e3fe"; }
+.fa-right-to-bracket::before { content: "\e428"; }
+.fa-redo::before { content: "\e036"; }
+.fa-puzzle-piece::before { content: "\e596"; }
+.fa-podcast::before { content: "\e75c"; }
+.fa-person-chalkboard::before { content: "\e600"; }
+.fa-pen-to-square::before { content: "\e34c"; }
+.fa-music::before { content: "\e340"; }
+.fa-lock-open::before { content: "\e306"; }
+.fa-link::before { content: "\e2e2"; }
+.fa-laptop::before { content: "\e586"; }
+.fa-infinity::before { content: "\e634"; }
+.fa-id-card::before { content: "\e2c8"; }
+.fa-headphones::before { content: "\e2a6"; }
+.fa-graduation-cap::before { content: "\e62c"; }
+.fa-globe::before { content: "\e288"; }
+.fa-gem::before { content: "\e1ec"; }
+.fa-film::before { content: "\e792"; }
+.fa-file-word::before { content: "\eb1e"; }
+.fa-file-pen::before { content: "\e23a"; }
+.fa-feather::before { content: "\e9c0"; }
+.fa-eye-slash::before { content: "\e224"; }
+.fa-expand::before { content: "\e0a2"; }
+.fa-dna::before { content: "\e924"; }
+.fa-crown::before { content: "\e614"; }
+.fa-computer::before { content: "\e560"; }
+.fa-code::before { content: "\e1bc"; }
+.fa-circle-xmark::before { content: "\e4f8"; }
+.fa-check-square::before { content: "\e186"; }
+.fa-chart-pie::before { content: "\e158"; }
+.fa-chart-column::before { content: "\e150"; }
+.fa-camera::before { content: "\e10e"; }
+.fa-calendar-plus::before { content: "\e714"; }
+.fa-calculator::before { content: "\e538"; }
+.fa-brain::before { content: "\e74e"; }
+.fa-box-archive::before { content: "\e00c"; }
+.fa-bolt::before { content: "\e2de"; }
+.fa-arrow-right::before { content: "\e06c"; }
+.fa-youtube::before { content: "\e4fc"; }
+.fa-volume-xmark::before { content: "\e45c"; }
+.fa-volume-mute::before { content: "\e45a"; }
+.fa-users-rectangle::before { content: "\e68e"; }
+.fa-user-shield::before { content: "\e4cc"; }
+.fa-user-circle::before { content: "\e4c4"; }
+.fa-unlock::before { content: "\e306"; }
+.fa-undo::before { content: "\e038"; }
+.fa-tachometer-alt::before { content: "\e628"; }
+.fa-table-columns::before { content: "\ec24"; }
+.fa-stop::before { content: "\e46c"; }
+.fa-square-root-variable::before { content: "\ebe4"; }
+.fa-spell-check::before { content: "\e6ee"; }
+.fa-sliders::before { content: "\e434"; }
+.fa-sign-out-alt::before { content: "\e42a"; }
+.fa-rotate-left::before { content: "\e038"; }
+.fa-receipt::before { content: "\e3ec"; }
+.fa-plus-circle::before { content: "\e3d6"; }
+.fa-play-circle::before { content: "\e3d2"; }
+.fa-photo-video::before { content: "\e834"; }
+.fa-phone-slash::before { content: "\e3c2"; }
+.fa-note-sticky::before { content: "\e348"; }
+.fa-mug-hot::before { content: "\e1c2"; }
+.fa-mouse-pointer::before { content: "\e1dc"; }
+.fa-microphone-slash::before { content: "\e328"; }
+.fa-list::before { content: "\e2f0"; }
+.fa-keyboard::before { content: "\e2d8"; }
+.fa-house::before { content: "\e2c2"; }
+.fa-hourglass-end::before { content: "\e2b6"; }
+.fa-home::before { content: "\e2c2"; }
+.fa-highlighter::before { content: "\ec76"; }
+.fa-hand-paper::before { content: "\e298"; }
+.fa-grip-vertical::before { content: "\eae2"; }
+.fa-grip::before { content: "\e1fc"; }
+.fa-gear::before { content: "\e270"; }
+.fa-gauge-high::before { content: "\e628"; }
+.fa-forward::before { content: "\e6a6"; }
+.fa-floppy-disk::before { content: "\e248"; }
+.fa-flag-checkered::before { content: "\ea38"; }
+.fa-file-signature::before { content: "\ebac"; }
+.fa-file-powerpoint::before { content: "\eb20"; }
+.fa-file-export::before { content: "\eaf0"; }
+.fa-eraser::before { content: "\e21e"; }
+.fa-ellipsis-vertical::before { content: "\e208"; }
+.fa-desktop::before { content: "\e560"; }
+.fa-crosshairs::before { content: "\e1d6"; }
+.fa-comment-dots::before { content: "\e170"; }
+.fa-comment::before { content: "\e15c"; }
+.fa-cloud-arrow-up::before { content: "\e1ae"; }
+.fa-circle-question::before { content: "\e3e8"; }
+.fa-circle-notch::before { content: "\eb44"; }
+.fa-circle-dot::before { content: "\e3ee"; }
+.fa-chevron-down::before { content: "\e136"; }
+.fa-chart-bar::before { content: "\e150"; }
+.fa-chalkboard-teacher::before { content: "\e600"; }
+.fa-calendar-xmark::before { content: "\e10c"; }
+.fa-calendar-week::before { content: "\e108"; }
+.fa-bell-slash::before { content: "\e0d4"; }
+.fa-bars::before { content: "\e2f0"; }
+.fa-arrows-up-down::before { content: "\e098"; }
+.fa-arrows-left-right-to-line::before { content: "\e534"; }
+.fa-arrow-up-right-from-square::before { content: "\e5de"; }
+.fa-arrow-trend-up::before { content: "\e4ae"; }
+.fa-arrow-trend-down::before { content: "\e4ac"; }
 </style>
 </head>
 <body>
