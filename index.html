@@ -2282,6 +2282,14 @@ table.data-table tbody tr:hover td { background: rgba(69,45,127,0.05); }
   padding: 0.9rem; background: rgba(0,0,0,0.25); flex-shrink: 0; z-index: 2;
 }
 .ebook-page-indicator { color: rgba(255,255,255,0.85); font-size: 0.82rem; font-weight: 600; min-width: 90px; text-align: center; }
+
+.ebook-reader.pdf-protegido { z-index: 10005; }
+.pdf-protegido-paginas {
+  flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 1rem; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.pdf-protegido-paginas canvas { max-width: 100%; height: auto; background: #fff; border-radius: 4px; box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+@media print { .ebook-reader { display: none !important; } }
 .ebook-nav-btn {
   width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255,255,255,0.12);
   color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
@@ -8102,7 +8110,119 @@ async function renderCanvasPaginaPdf(numPagina, zoom) {
   canvas.width = viewport.width;
   canvas.height = viewport.height;
   await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  aplicarMarcaDagua(canvas);
   return canvas;
+}
+
+/* ── PDF protegido: o aluno lê em canvas com o próprio nome estampado e
+   nunca recebe um link de download. ── */
+function textoMarcaDagua() {
+  const u = currentUser || {};
+  return [u.nome, u.email].filter(Boolean).join(' · ') || 'Uso pessoal';
+}
+
+function aplicarMarcaDagua(canvas) {
+  const ctx = canvas.getContext('2d');
+  const texto = textoMarcaDagua();
+  const fonte = Math.max(12, Math.round(canvas.width / 38));
+  ctx.save();
+  ctx.font = `600 ${fonte}px Poppins, sans-serif`;
+  ctx.fillStyle = 'rgba(110, 110, 120, 0.16)';
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(-Math.PI / 6);
+  const passoX = ctx.measureText(texto).width + fonte * 4;
+  const passoY = fonte * 6;
+  const alcance = Math.hypot(canvas.width, canvas.height) / 2 + passoX;
+  for (let y = -alcance, linha = 0; y < alcance; y += passoY, linha++) {
+    for (let x = -alcance + (linha % 2) * passoX / 2; x < alcance; x += passoX) ctx.fillText(texto, x, y);
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.font = `500 ${Math.round(fonte * 0.7)}px Poppins, sans-serif`;
+  ctx.fillStyle = 'rgba(40, 40, 50, 0.55)';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Material licenciado para ${texto}. Proibido compartilhar.`, canvas.width / 2, canvas.height - fonte * 0.7);
+  ctx.restore();
+}
+
+function ehArquivoPdf(nome, url) {
+  const caminho = decodeURIComponent(String(url || '').split('?')[0]);
+  return /\.pdf$/i.test(nome || '') || /\.pdf$/i.test(caminho) || /^data:application\/pdf/i.test(url || '');
+}
+
+const pdfsProtegidos = [];
+
+/* Botão de material para o aluno: PDF abre no leitor protegido; outros
+   formatos (Word, PowerPoint...) continuam com download. */
+function botaoMaterialAluno({ url, nome, classe, estilo = '' }) {
+  if (!ehArquivoPdf(nome, url)) {
+    return `<a href="${url}" target="_blank" rel="noopener" download="${nome || ''}" class="${classe}" style="${estilo}"><i class="fas fa-download"></i> Baixar</a>`;
+  }
+  let i = pdfsProtegidos.findIndex(p => p.url === url);
+  if (i < 0) i = pdfsProtegidos.push({ url, nome }) - 1;
+  return `<button type="button" class="${classe}" style="${estilo}" onclick="abrirPdfProtegido(${i})"><i class="fas fa-eye"></i> Abrir</button>`;
+}
+
+async function abrirPdfProtegido(indice) {
+  const item = pdfsProtegidos[indice];
+  if (!item) return;
+  await garantirPdfJs();
+  configurarPdfJs();
+  if (typeof pdfjsLib === 'undefined') { showToast('Visualizador indisponível, tente novamente'); return; }
+
+  fecharPdfProtegido();
+  const overlay = document.createElement('div');
+  overlay.className = 'ebook-reader pdf-protegido';
+  overlay.id = 'pdf-protegido';
+  overlay.oncontextmenu = () => false;
+  overlay.innerHTML = `
+    <div class="ebook-reader-topbar">
+      <div class="ebook-reader-title"></div>
+      <div class="ebook-reader-controls">
+        <button class="ebook-reader-btn" onclick="fecharPdfProtegido()" aria-label="Fechar"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+    <div class="pdf-protegido-paginas">
+      <div class="empty-state" style="color:rgba(255,255,255,0.7)"><i class="fas fa-spinner fa-spin"></i><p>Carregando material...</p></div>
+    </div>
+  `;
+  overlay.querySelector('.ebook-reader-title').textContent = item.nome || 'Material';
+  document.body.appendChild(overlay);
+  document.addEventListener('keydown', teclasPdfProtegido, true);
+
+  const alvo = overlay.querySelector('.pdf-protegido-paginas');
+  try {
+    const pdf = await pdfjsLib.getDocument(item.url).promise;
+    alvo.innerHTML = '';
+    const larguraCss = Math.min(alvo.clientWidth - 32, 900);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (let n = 1; n <= pdf.numPages; n++) {
+      if (!overlay.isConnected) return;
+      const page = await pdf.getPage(n);
+      const escala = larguraCss / page.getViewport({ scale: 1 }).width;
+      const viewport = page.getViewport({ scale: escala * dpr });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.width = `${Math.round(viewport.width / dpr)}px`;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      aplicarMarcaDagua(canvas);
+      alvo.appendChild(canvas);
+    }
+  } catch (err) {
+    console.error('Erro ao abrir PDF protegido:', err);
+    alvo.innerHTML = `<div class="empty-state" style="color:rgba(255,255,255,0.7)"><i class="fas fa-exclamation-triangle"></i><p>Não foi possível abrir este material</p></div>`;
+  }
+}
+
+function teclasPdfProtegido(e) {
+  if (e.key === 'Escape') { fecharPdfProtegido(); return; }
+  if ((e.ctrlKey || e.metaKey) && ['s', 'p'].includes(e.key.toLowerCase())) { e.preventDefault(); e.stopPropagation(); }
+}
+
+function fecharPdfProtegido() {
+  document.removeEventListener('keydown', teclasPdfProtegido, true);
+  document.getElementById('pdf-protegido')?.remove();
 }
 
 async function renderFolhaEbookAtual() {
@@ -9515,7 +9635,7 @@ async function renderLessonTab() {
           <div class="mural-admin-item">
             <div class="mural-admin-thumb" style="display:flex;align-items:center;justify-content:center;background:var(--bg)"><i class="fas ${iconeArquivo(m.nome)}" style="font-size:1.3rem;color:var(--azul-texto)"></i></div>
             <div class="mural-admin-info"><strong>${m.nome}</strong></div>
-            <a class="btn btn-primary btn-sm" href="${m.url}" target="_blank" rel="noopener" download><i class="fas fa-download"></i> Baixar</a>
+            ${botaoMaterialAluno({ url: m.url, nome: m.nome, classe: 'btn btn-primary btn-sm' })}
           </div>
         `).join('')}
       </div>
@@ -9975,7 +10095,7 @@ function renderMateriaisGrid() {
         ${dataFmt ? `<span><i class="fas fa-calendar" style="margin-right:0.25rem;opacity:0.6"></i>${dataFmt}</span>` : ''}
       </div>
       ${m.arquivoUrl
-        ? `<a href="${m.arquivoUrl}" target="_blank" rel="noopener" download="${m.arquivoNome || ''}" class="material-download-btn"><i class="fas fa-download"></i> Download</a>`
+        ? botaoMaterialAluno({ url: m.arquivoUrl, nome: m.arquivoNome || m.titulo, classe: 'material-download-btn' })
         : `<button class="material-download-btn disabled" disabled><i class="fas fa-exclamation-circle"></i> Sem arquivo</button>`}
     </div>
   `;
@@ -10611,7 +10731,7 @@ async function openTemaModal(temaId) {
             <div class="material-thumb" style="height:60px;font-size:1.3rem"><i class="fas ${iconMap[m.tipo]||'fa-file'}"></i></div>
             <div class="material-title" style="font-size:0.78rem">${m.nome}</div>
             ${m.arquivoUrl
-              ? `<a href="${m.arquivoUrl}" target="_blank" rel="noopener" download="${m.nome}" class="btn btn-ghost btn-sm" style="width:100%"><i class="fas fa-download"></i> Baixar</a>`
+              ? botaoMaterialAluno({ url: m.arquivoUrl, nome: m.nome, classe: 'btn btn-ghost btn-sm', estilo: 'width:100%' })
               : `<button class="btn btn-ghost btn-sm" style="width:100%" disabled title="Este material foi cadastrado antes do envio de arquivos ser ativado. Peça ao professor para reenviá-lo." onclick="showToast('Arquivo não disponível. Avise o professor para reenviar este material.')"><i class="fas fa-triangle-exclamation"></i> Indisponível</button>`}
           </div>
         `).join('') || '<p style="font-size:0.8rem;color:var(--text-muted)">Nenhum material adicionado para este tema.</p>'}
